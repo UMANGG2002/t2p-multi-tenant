@@ -36,6 +36,7 @@ from t2p.domain.fee_table.limits import (
     MAX_UNIT_PRICE_CENTS,
 )
 from t2p.domain.pricing import PricingRule, price_line
+from t2p.domain.text import check_display_text
 
 
 def fold_code(code: str) -> str:
@@ -57,16 +58,6 @@ def _check_code(value: str) -> str:
     return value
 
 
-def _check_display_text(value: str) -> str:
-    if not value.strip():
-        raise ValueError("must not be blank")
-    if value != value.strip():
-        raise ValueError("must not start or end with whitespace")
-    if any(unicodedata.category(char) == "Cc" for char in value):
-        raise ValueError("must not contain control characters such as tabs or newlines")
-    return value
-
-
 def _blank_means_absent(value: object) -> object:
     if isinstance(value, str) and not value.strip():
         return None
@@ -81,12 +72,12 @@ Code = Annotated[
 Name = Annotated[
     str,
     StringConstraints(min_length=1, max_length=MAX_NAME_LENGTH),
-    AfterValidator(_check_display_text),
+    AfterValidator(check_display_text),
 ]
 QuantityHint = Annotated[
     str,
     StringConstraints(max_length=MAX_HINT_LENGTH),
-    AfterValidator(_check_display_text),
+    AfterValidator(check_display_text),
 ]
 UnitPriceCents = Annotated[StrictInt, Field(ge=0, le=MAX_UNIT_PRICE_CENTS)]
 

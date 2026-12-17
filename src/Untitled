@@ -1,0 +1,14 @@
+oc@oc:~/Documents/t2p-multi-tenant$ uv sync --frozen && docker compose up
+      Built t2p @ file:///home/oc/Documents/t2p-multi-tenant                                                                           
+Prepared 5 packages in 613ms
+Uninstalled 1 package in 0.42ms
+Installed 6 packages in 4ms
+ + cffi==2.1.1
+ + cryptography==51.0.1
+ + dnspython==2.9.2
+ + email-validator==2.4.0
+ + pycparser==3.12
+ ~ t2p==0.1.0 (from file:///home/oc/Documents/t2p-multi-tenant)
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+oc@oc:~/Documents/t2p-multi-tenant$ 
+

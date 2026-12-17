@@ -39,6 +39,8 @@ services:
     build: .
     environment:
       <<: *database-urls
+      # Encrypts webhook secrets at rest. Set your own in .env (see .env.example).
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY:-dDJwLWRldmVsb3BtZW50LW9ubHktbm90LXNlY3JldCE=}
     depends_on:
       migrate:
         condition: service_completed_successfully

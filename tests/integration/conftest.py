@@ -18,11 +18,14 @@ from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.pool import NullPool
 
+from t2p.config import get_settings
 from t2p.db import make_engine
 from t2p.db.migrate import upgrade
 
 DEFAULT_ADMIN_URL = "postgresql+psycopg://t2p_owner:t2p_owner_dev_only@127.0.0.1:5432/postgres"
-RUNTIME_PASSWORD = "t2p_app_test_only"  # noqa: S105 - test database only, dropped after the run
+# Roles are shared by every database on the server, so tests reuse the configured runtime
+# password: running them must not lock a running API out of the development database.
+RUNTIME_PASSWORD = make_url(get_settings().database_url).password
 
 
 @dataclass(frozen=True)

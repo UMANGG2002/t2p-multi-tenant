@@ -296,3 +296,8 @@ def test_a_garbage_firm_setting_is_an_error_not_a_match(app_engine: Engine) -> N
         connection.execute(text("SELECT set_config('app.firm_id', 'not-a-uuid', true)"))
         with pytest.raises(DBAPIError, match="invalid input syntax for type uuid"):
             connection.execute(text("SELECT count(*) FROM firms"))
+
+
+def test_sessions_run_in_utc(app_engine: Engine) -> None:
+    with app_engine.connect() as connection:
+        assert connection.execute(text("SHOW timezone")).scalar_one() == "UTC"

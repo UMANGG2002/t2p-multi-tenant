@@ -21,6 +21,18 @@ uv run pytest tests/unit --cov=t2p.domain   # domain tests with branch coverage 
 docker compose up --build   # Postgres 18, migrations, then the API on http://localhost:8000/docs
 ```
 
+## Try it
+
+```bash
+docker compose up --build -d
+curl -s -X POST localhost:8000/firms -H 'content-type: application/json' \
+  -d '{"name": "Northbeam CPAs", "contact_email": "partners@northbeam.example"}'
+# Save api_key and webhook_secret from the response: they are shown only once.
+curl -s localhost:8000/firm -H "Authorization: Bearer <api_key>"
+```
+
+Or open http://localhost:8000/docs, sign up, then press **Authorize** and paste the key.
+
 ## How firm isolation is enforced
 
 Three independent layers, any one of which blocks a cross-firm read or write
@@ -40,6 +52,7 @@ Three independent layers, any one of which blocks a cross-firm read or write
 | 1 | Pricing rules (`src/t2p/domain/pricing`) | done |
 | 2 | Fee tables (`src/t2p/domain/fee_table`) and sample firms (`data/firms`) | done |
 | 3 | Database, migrations and firm isolation (`src/t2p/db`) | done |
+| 4 | Sign-up, API keys and authentication (`POST /firms`, `GET /firm`) | done |
 
 ## Design decisions
 
@@ -49,3 +62,4 @@ Short records of each non-obvious choice live in [`docs/decisions/`](docs/decisi
 - [0002: Pricing rules](docs/decisions/0002-pricing-rules.md), including how to add a rule type
 - [0003: Fee table validation](docs/decisions/0003-fee-table-validation.md)
 - [0004: Database access and firm isolation](docs/decisions/0004-database-and-isolation.md)
+- [0005: Sign-up, API keys and webhook secrets](docs/decisions/0005-sign-up-and-authentication.md)
