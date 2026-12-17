@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Local configuration and secrets
+.env
+.secrets/
+
+# Assessment brief kept next to the repo, not in it
+/*.pdf
+
+# Editors
+.idea/
+.vscode/
+.DS_Store
