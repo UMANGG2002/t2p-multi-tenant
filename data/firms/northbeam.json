@@ -1,0 +1,14 @@
+{
+  "name": "Northbeam CPAs",
+  "contact_email": "partners@northbeam.example",
+  "fee_table": [
+    {"code": "IND_1040", "name": "Individual return", "unit_price": 90000, "rule": "per_unit", "quantity_hint": "Per return"},
+    {"code": "SCH_C", "name": "Sole proprietor business", "unit_price": 60000, "rule": "per_unit", "quantity_hint": "Per business"},
+    {"code": "SCH_E_RENTAL", "name": "Rental property", "unit_price": 25000, "rule": "per_unit", "quantity_hint": "Per property"},
+    {"code": "S_CORP_1120S", "name": "S corporation return", "unit_price": 240000, "rule": "per_unit", "quantity_hint": "Per company"},
+    {"code": "K1", "name": "K-1 forms received", "unit_price": 7500, "rule": "per_unit_after_free", "free_units": 2, "quantity_hint": "Total number of K-1s received"},
+    {"code": "STATE_EXTRA", "name": "Extra state return", "unit_price": 20000, "rule": "per_unit", "quantity_hint": "Per state beyond the state of residence"},
+    {"code": "BOOKKEEPING_MONTHLY", "name": "Monthly bookkeeping", "unit_price": 35000, "rule": "per_unit", "quantity_hint": "Per month; ongoing monthly means 12"},
+    {"code": "PLANNING_MEETING", "name": "Tax planning meeting", "unit_price": 50000, "rule": "per_unit", "quantity_hint": "Per meeting; quarterly means 4"}
+  ]
+}

@@ -1,0 +1,1 @@
+"""Pricing rule tests."""

@@ -1,0 +1,36 @@
+name: t2p
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: t2p
+      # Bootstrap superuser. It owns the schema and runs migrations only;
+      # the API connects as a separate non-superuser role (added with the database stage).
+      POSTGRES_USER: t2p_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-t2p_owner_dev_only}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/18/docker,
+      # so the volume mounts at /var/lib/postgresql (not .../data as in 17 and older).
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U t2p_owner -d t2p"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  pgdata:

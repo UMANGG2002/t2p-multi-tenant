@@ -1,0 +1,12 @@
+{
+  "name": "Ridgeway Tax Co",
+  "contact_email": "office@ridgeway.example",
+  "fee_table": [
+    {"code": "PERS-RET", "name": "Personal tax return", "unit_price": 110000, "rule": "per_unit", "quantity_hint": "One per single or joint return"},
+    {"code": "SOLE-PROP", "name": "Self-employed business schedule", "unit_price": 70000, "rule": "per_unit", "quantity_hint": "Per business"},
+    {"code": "RENTAL", "name": "Rental house or unit", "unit_price": 30000, "rule": "per_unit", "quantity_hint": "Per property"},
+    {"code": "K1-FORMS", "name": "Partnership K-1 statements", "unit_price": 6000, "rule": "per_unit_after_free", "free_units": 1, "quantity_hint": "Total number of K-1s received"},
+    {"code": "STATE-ADD", "name": "Additional state filing", "unit_price": 25000, "rule": "per_unit", "quantity_hint": "Per state beyond the state of residence"},
+    {"code": "PLAN-SESSION", "name": "Planning session", "unit_price": 45000, "rule": "per_unit", "quantity_hint": "Per session; quarterly means 4"}
+  ]
+}

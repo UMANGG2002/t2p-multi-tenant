@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+.secrets
+**/__pycache__
+.pytest_cache
+.hypothesis
+.coverage
+htmlcov
+tests
+docs
+data
+*.pdf
