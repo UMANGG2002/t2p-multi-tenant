@@ -17,11 +17,14 @@ class SeededFirm:
     id: UUID
     api_key_hash: bytes
     fee_table_version_id: UUID
+    proposal_id: UUID
 
 
 def seed_firm(engine: Engine, *, name: str = "Test Firm") -> SeededFirm:
-    """A firm with one API key and a current fee table version holding two rows."""
-    firm_id, version_id = uuid4(), uuid4()
+    """A firm with one API key, a current fee table version holding two rows, and one
+    proposal with a line and a review item. Every application table gets at least one row,
+    so isolation tests that loop over tables have something to hide."""
+    firm_id, version_id, proposal_id = uuid4(), uuid4(), uuid4()
     key_hash = hashlib.sha256(secrets.token_bytes(32)).digest()
 
     with engine.begin() as connection:
@@ -58,4 +61,35 @@ def seed_firm(engine: Engine, *, name: str = "Test Firm") -> SeededFirm:
             {"f": firm_id, "v": version_id},
         )
 
-    return SeededFirm(id=firm_id, api_key_hash=key_hash, fee_table_version_id=version_id)
+        connection.execute(
+            text(
+                "INSERT INTO proposals (id, firm_id, fee_table_version_id, status, client_name, "
+                "  transcript, transcript_fingerprint, extraction) "
+                "VALUES (:p, :f, :v, 'needs_review', 'Pat', 'Prospect: one A please.', "
+                "        repeat('0', 64), '{}')"
+            ),
+            {"p": proposal_id, "f": firm_id, "v": version_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO proposal_lines (firm_id, proposal_id, fee_table_position, code, "
+                "  name, unit_price, rule, rule_params, quantity, line_total, evidence, source) "
+                "VALUES (:f, :p, 0, 'A', 'Service A', 100, 'per_unit', '{}', 1, 100, "
+                "        'one A please', 'extracted')"
+            ),
+            {"p": proposal_id, "f": firm_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO review_items (firm_id, proposal_id, position, kind, reason, evidence) "
+                "VALUES (:f, :p, 0, 'raised_by_model', 'Asked for a discount', '')"
+            ),
+            {"p": proposal_id, "f": firm_id},
+        )
+
+    return SeededFirm(
+        id=firm_id,
+        api_key_hash=key_hash,
+        fee_table_version_id=version_id,
+        proposal_id=proposal_id,
+    )

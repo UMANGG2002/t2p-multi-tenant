@@ -10,7 +10,7 @@ Two leniencies, both recorded in docs/decisions/0003-fee-table-validation.md:
 - a field whose value is ``null`` counts as absent;
 - an empty or blank ``quantity_hint`` counts as absent.
 
-Nothing else is coerced: ``"90000"``, ``90000.0`` and ``true`` are not prices.
+Nothing else is coerced: ``"100"``, ``100.0`` and ``true`` are not prices.
 """
 
 from collections.abc import Mapping, Sequence

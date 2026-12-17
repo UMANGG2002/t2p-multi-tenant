@@ -27,7 +27,9 @@ FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    PYDANTIC_AI_NO_BANNER=1 \
+    PYDANTIC_AI_NO_VERSION_CHECK=1
 
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app

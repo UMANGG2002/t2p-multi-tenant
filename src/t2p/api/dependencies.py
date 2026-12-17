@@ -1,4 +1,4 @@
-"""Shared request dependencies: the database engine, the secret box, and the calling firm."""
+"""Shared request dependencies: database engine, secret box, model gateway, calling firm."""
 
 from typing import Annotated
 from uuid import UUID
@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import Engine
 
 from t2p.api.errors import ApiError
+from t2p.llm import ModelGateway
 from t2p.security.secret_box import SecretBox
 from t2p.services.firms import authenticate
 
@@ -23,6 +24,11 @@ def get_engine(request: Request) -> Engine:
 def get_secret_box(request: Request) -> SecretBox:
     secret_box: SecretBox = request.app.state.secret_box
     return secret_box
+
+
+def get_gateway(request: Request) -> ModelGateway:
+    gateway: ModelGateway = request.app.state.gateway
+    return gateway
 
 
 def get_calling_firm(
@@ -47,4 +53,5 @@ def get_calling_firm(
 
 EngineDep = Annotated[Engine, Depends(get_engine)]
 SecretBoxDep = Annotated[SecretBox, Depends(get_secret_box)]
+GatewayDep = Annotated[ModelGateway, Depends(get_gateway)]
 CallingFirm = Annotated[UUID, Depends(get_calling_firm)]

@@ -5,8 +5,9 @@ work with no setup. They are development-only credentials; production sets real 
 """
 
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +28,21 @@ class Settings(BaseSettings):
     #   python -c "import base64, secrets; \
     #              print(base64.b64encode(secrets.token_bytes(32)).decode())"
     secret_encryption_key: SecretStr = SecretStr("dDJwLWRldmVsb3BtZW50LW9ubHktbm90LXNlY3JldCE=")
+
+    # ---- language model: provider and model are configuration, never code (see t2p.llm.factory)
+    # provider:model (key from the provider's own variable, e.g. ANTHROPIC_API_KEY),
+    # openai-compatible:<model> with LLM_BASE_URL and LLM_API_KEY, or "test" (offline, fake output).
+    llm_model: str | None = None
+    llm_base_url: str | None = None
+    llm_api_key: SecretStr | None = None
+    # auto: structured output via tool calling, falling back to schema-in-prompt if unsupported.
+    llm_output_mode: Literal["auto", "tool", "native", "prompted"] = "auto"
+    llm_temperature: float | None = Field(default=None, ge=0, le=2)  # unset = provider default
+    llm_max_output_tokens: int | None = Field(default=None, gt=0)
+    llm_timeout_seconds: float = Field(default=60, gt=0)  # one attempt
+    llm_deadline_seconds: float = Field(default=180, gt=0)  # one call, all retries included
+    llm_max_attempts: int = Field(default=4, ge=1)
+    llm_concurrency: int = Field(default=4, ge=1)  # simultaneous model calls per process
 
 
 @lru_cache

@@ -37,6 +37,10 @@ services:
 
   api:
     build: .
+    # Model settings (LLM_MODEL, the provider's API key...) come from .env; see .env.example.
+    env_file:
+      - path: .env
+        required: false
     environment:
       <<: *database-urls
       # Encrypts webhook secrets at rest. Set your own in .env (see .env.example).

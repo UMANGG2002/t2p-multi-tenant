@@ -35,6 +35,7 @@ class ApiError(Exception):
         *,
         errors: Sequence[dict[str, str]] = (),
         headers: Mapping[str, str] | None = None,
+        extra: Mapping[str, Any] | None = None,
     ) -> None:
         super().__init__(detail)
         self.status = status
@@ -42,6 +43,7 @@ class ApiError(Exception):
         self.detail = detail
         self.errors = list(errors)
         self.headers = dict(headers) if headers else None
+        self.extra = dict(extra) if extra else {}
 
 
 def problem_response(problem: ApiError) -> JSONResponse:
@@ -54,6 +56,7 @@ def problem_response(problem: ApiError) -> JSONResponse:
     }
     if problem.errors:
         body["errors"] = problem.errors
+    body.update(problem.extra)  # RFC 9457 extension members, e.g. failure_kind
     return JSONResponse(
         body, status_code=problem.status, media_type=PROBLEM_JSON, headers=problem.headers
     )

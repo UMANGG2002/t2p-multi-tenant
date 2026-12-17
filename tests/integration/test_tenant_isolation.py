@@ -127,6 +127,23 @@ def test_updating_another_firms_row_changes_nothing(
             "VALUES (:other, :other_version, 9, 'Z', 'Z', 1, 'per_unit')",
             id="fee_table_rows",
         ),
+        pytest.param(
+            "INSERT INTO proposals (firm_id, fee_table_version_id, status, transcript, "
+            "  transcript_fingerprint, extraction) "
+            "VALUES (:other, :other_version, 'draft', 'x', repeat('1', 64), '{}')",
+            id="proposals",
+        ),
+        pytest.param(
+            "INSERT INTO proposal_lines (firm_id, proposal_id, fee_table_position, code, name, "
+            "  unit_price, rule, quantity, line_total, source) "
+            "VALUES (:other, :other_proposal, 1, 'B', 'B', 1, 'per_unit', 1, 1, 'added')",
+            id="proposal_lines",
+        ),
+        pytest.param(
+            "INSERT INTO review_items (firm_id, proposal_id, position, kind, reason, evidence) "
+            "VALUES (:other, :other_proposal, 1, 'raised_by_model', 'x', '')",
+            id="review_items",
+        ),
     ],
 )
 def test_writing_a_row_for_another_firm_is_refused(
@@ -137,7 +154,12 @@ def test_writing_a_row_for_another_firm_is_refused(
         tenant_tx(app_engine, firm_a.id) as tx,
     ):
         tx.connection.execute(
-            text(statement), {"other": firm_b.id, "other_version": firm_b.fee_table_version_id}
+            text(statement),
+            {
+                "other": firm_b.id,
+                "other_version": firm_b.fee_table_version_id,
+                "other_proposal": firm_b.proposal_id,
+            },
         )
 
 
@@ -156,6 +178,42 @@ def test_a_child_row_cannot_point_at_another_firms_parent(
                 "VALUES (:firm, :other_version, 5, 'X', 'X', 1, 'per_unit')"
             ),
             {"firm": firm_a.id, "other_version": firm_b.fee_table_version_id},
+        )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        pytest.param(
+            "INSERT INTO proposals (firm_id, fee_table_version_id, status, transcript, "
+            "  transcript_fingerprint, extraction) "
+            "VALUES (:firm, :other_version, 'draft', 'x', repeat('2', 64), '{}')",
+            id="proposal-priced-from-another-firms-fee-table",
+        ),
+        pytest.param(
+            "INSERT INTO proposal_lines (firm_id, proposal_id, fee_table_position, code, name, "
+            "  unit_price, rule, quantity, line_total, source) "
+            "VALUES (:firm, :other_proposal, 3, 'C', 'C', 1, 'per_unit', 1, 1, 'added')",
+            id="line-on-another-firms-proposal",
+        ),
+        pytest.param(
+            "INSERT INTO review_items (firm_id, proposal_id, position, kind, reason, evidence) "
+            "VALUES (:firm, :other_proposal, 3, 'raised_by_model', 'x', '')",
+            id="review-item-on-another-firms-proposal",
+        ),
+    ],
+)
+def test_a_proposal_row_cannot_point_at_another_firms_data(
+    owner_engine: Engine, firm_a: SeededFirm, firm_b: SeededFirm, statement: str
+) -> None:
+    with pytest.raises(IntegrityError), owner_engine.begin() as connection:
+        connection.execute(
+            text(statement),
+            {
+                "firm": firm_a.id,
+                "other_version": firm_b.fee_table_version_id,
+                "other_proposal": firm_b.proposal_id,
+            },
         )
 
 
@@ -180,12 +238,25 @@ def test_a_firms_current_version_must_be_its_own(
         pytest.param("UPDATE firms SET name = 'Renamed'", id="rename-firm"),
         pytest.param("DELETE FROM api_keys", id="delete-key"),
         pytest.param("UPDATE api_keys SET key_hash = key_hash", id="change-key-hash"),
+        pytest.param("UPDATE proposal_lines SET unit_price = 1", id="change-a-line-price"),
+        pytest.param("UPDATE proposal_lines SET rule = 'per_unit'", id="change-a-line-rule"),
+        pytest.param("UPDATE proposal_lines SET rule_params = '{}'", id="change-line-params"),
+        pytest.param("UPDATE proposal_lines SET code = 'Z'", id="change-a-line-code"),
+        pytest.param("UPDATE proposals SET transcript = 'x'", id="change-a-transcript"),
+        pytest.param(
+            "UPDATE proposals SET fee_table_version_id = fee_table_version_id",
+            id="repin-a-proposal",
+        ),
+        pytest.param("DELETE FROM proposals", id="delete-proposal"),
+        pytest.param("DELETE FROM review_items", id="delete-review-item"),
+        pytest.param("UPDATE review_items SET reason = 'x'", id="change-a-review-reason"),
     ],
 )
 def test_history_and_identity_cannot_be_changed_by_the_application(
     app_engine: Engine, firm_a: SeededFirm, statement: str
 ) -> None:
-    """Fee table history is append-only, so an old proposal can always trace its prices."""
+    """Fee table history is append-only and a proposal line's price copy is fixed, so a
+    proposal's prices can never be rewritten after it was made."""
     with (
         pytest.raises(ProgrammingError, match="permission denied"),
         tenant_tx(app_engine, firm_a.id) as tx,

@@ -67,3 +67,51 @@ fee_table_rows = Table(
     Column("rule_params", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
     Column("quantity_hint", Text, nullable=True),
 )
+
+proposals = Table(
+    "proposals",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=func.gen_random_uuid()),
+    Column("firm_id", Uuid, nullable=False),
+    Column("fee_table_version_id", Uuid, nullable=False),
+    Column("status", Text, nullable=False),
+    Column("client_name", Text, nullable=True),
+    Column("transcript", Text, nullable=False),
+    Column("transcript_fingerprint", Text, nullable=False),
+    Column("extraction", JSONB, nullable=False),
+    Column("revision", Integer, nullable=False, server_default=text("1")),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+proposal_lines = Table(
+    "proposal_lines",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=func.gen_random_uuid()),
+    Column("firm_id", Uuid, nullable=False),
+    Column("proposal_id", Uuid, nullable=False),
+    Column("fee_table_position", Integer, nullable=False),
+    Column("code", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("unit_price", BigInteger, nullable=False),
+    Column("rule", Text, nullable=False),
+    Column("rule_params", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
+    Column("quantity", Integer, nullable=False),
+    Column("line_total", BigInteger, nullable=False),
+    Column("evidence", Text, nullable=True),
+    Column("source", Text, nullable=False),
+)
+
+review_items = Table(
+    "review_items",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=func.gen_random_uuid()),
+    Column("firm_id", Uuid, nullable=False),
+    Column("proposal_id", Uuid, nullable=False),
+    Column("position", Integer, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("reason", Text, nullable=False),
+    Column("evidence", Text, nullable=False),
+    Column("resolution_note", Text, nullable=True),
+    Column("resolved_at", DateTime(timezone=True), nullable=True),
+)
