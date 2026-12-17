@@ -23,6 +23,14 @@ from t2p.domain.pricing import PricingRule, price_line
 class ProposalStatus(StrEnum):
     DRAFT = "draft"  # nothing left for a person to decide
     NEEDS_REVIEW = "needs_review"  # at least one review item is still open
+    SENT = "sent"  # out for signature with the signing provider
+    SIGNED = "signed"  # the client signed
+    DECLINED = "declined"  # the client declined
+
+    @property
+    def is_open_for_editing(self) -> bool:
+        """Lines and reviews may change only before a proposal is sent."""
+        return self in (ProposalStatus.DRAFT, ProposalStatus.NEEDS_REVIEW)
 
 
 class LineSource(StrEnum):

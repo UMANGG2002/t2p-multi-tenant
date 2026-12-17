@@ -1,0 +1,12 @@
+{
+  "transcript": "t1.txt",
+  "client_name_contains": ["Priya", "Raj"],
+  "notes": "Married filing jointly (one return, not two). Live in New York, Raj works in New Jersey, so one extra state beyond residence. Two rental condos. The sister is explicitly staying with her own preparer, so she is not a service and not a review item.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "file jointly -> one return"},
+    {"service": "rental_property", "quantity": 2, "because": "two rental condos in Ohio"},
+    {"service": "extra_state", "quantity": 1, "because": "live NY, work NJ -> one state beyond residence"}
+  ],
+  "expected_review_items": [],
+  "forbidden_services": ["sole_prop_business", "s_corp_return", "k1_forms", "bookkeeping_monthly", "planning_meeting"]
+}

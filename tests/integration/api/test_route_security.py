@@ -37,6 +37,8 @@ PUBLIC_ROUTES: set[Endpoint] = {
     ("GET", "/docs"),
     ("GET", "/docs/oauth2-redirect"),
     ("GET", "/redoc"),
+    # The signing webhook authenticates by HMAC signature, not an API key (see its tests).
+    ("POST", "/webhooks/esign/{firm_id}"),
 }
 
 # For each route with a path parameter: create a resource owned by a new firm and return
@@ -72,11 +74,44 @@ def _document(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, di
     return owner, f"/proposals/{proposal['id']}/document", {}
 
 
+def _send(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, proposal = _proposal(client, model)
+    return owner, f"/proposals/{proposal['id']}/send", {}
+
+
+def _import_batch(client: TestClient, model: TranscriptModel) -> tuple[Firm, dict[str, Any]]:
+    owner = sign_up(client, f"Owner {uuid4().hex[:6]}")
+    response = client.post(
+        "/imports",
+        json={"label": "Calls", "transcripts": [{"transcript": "Prospect: a return please."}]},
+        headers=owner.auth,
+    )
+    assert response.status_code == 202, response.text
+    batch: dict[str, Any] = response.json()
+    return owner, batch
+
+
+def _get_import(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, batch = _import_batch(client, model)
+    return owner, f"/imports/{batch['id']}", {}
+
+
+def _retry_import_item(
+    client: TestClient, model: TranscriptModel
+) -> tuple[Firm, str, dict[str, Any]]:
+    owner, batch = _import_batch(client, model)
+    item = batch["items"][0]
+    return owner, f"/imports/{batch['id']}/items/{item['id']}/retry", {"force": False}
+
+
 CROSS_FIRM_CASES: dict[Endpoint, CrossFirmCase] = {
+    ("GET", "/imports/{batch_id}"): _get_import,
+    ("POST", "/imports/{batch_id}/items/{item_id}/retry"): _retry_import_item,
     ("GET", "/proposals/{proposal_id}"): _get_proposal,
     ("PATCH", "/proposals/{proposal_id}/line_items"): _edit_lines,
     ("POST", "/proposals/{proposal_id}/review_items/{item_id}/resolve"): _resolve,
     ("GET", "/proposals/{proposal_id}/document"): _document,
+    ("POST", "/proposals/{proposal_id}/send"): _send,
 }
 
 
@@ -125,19 +160,19 @@ def test_another_firms_resource_is_indistinguishable_from_a_missing_one(
     method, _ = endpoint
     owner, path, body = CROSS_FIRM_CASES[endpoint](client, model)
     intruder = sign_up(client, "Intruder")
-    before = client.get(_proposal_path(path), headers=owner.auth).json()
+    before = client.get(_resource_path(path), headers=owner.auth).json()
 
     theirs = client.request(method, path, json=body, headers=intruder.auth)
     missing = client.request(method, _fill_ids(path), json=body, headers=intruder.auth)
 
     assert theirs.status_code == missing.status_code == 404
     assert theirs.json()["code"] == missing.json()["code"]
-    assert client.get(_proposal_path(path), headers=owner.auth).json() == before
+    assert client.get(_resource_path(path), headers=owner.auth).json() == before
 
 
-def _proposal_path(path: str) -> str:
-    """The proposal a path belongs to, to check that it did not change."""
-    match = re.match(r"^/proposals/[0-9a-f-]{36}", path)
+def _resource_path(path: str) -> str:
+    """The resource a path belongs to, to check that the intruder did not change it."""
+    match = re.match(r"^/(?:proposals|imports)/[0-9a-f-]{36}", path)
     assert match is not None
     return match.group(0)
 

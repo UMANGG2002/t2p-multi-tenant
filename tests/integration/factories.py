@@ -18,13 +18,19 @@ class SeededFirm:
     api_key_hash: bytes
     fee_table_version_id: UUID
     proposal_id: UUID
+    import_batch_id: UUID
+    import_item_id: UUID
+    signing_event_id: UUID
 
 
 def seed_firm(engine: Engine, *, name: str = "Test Firm") -> SeededFirm:
-    """A firm with one API key, a current fee table version holding two rows, and one
-    proposal with a line and a review item. Every application table gets at least one row,
-    so isolation tests that loop over tables have something to hide."""
+    """A firm with one API key, a current fee table version holding two rows, one proposal
+    with a line and a review item, and one import batch with a queued item. Every
+    application table gets at least one row, so isolation tests that loop over tables have
+    something to hide."""
     firm_id, version_id, proposal_id = uuid4(), uuid4(), uuid4()
+    batch_id, item_id = uuid4(), uuid4()
+    signing_event_id = uuid4()
     key_hash = hashlib.sha256(secrets.token_bytes(32)).digest()
 
     with engine.begin() as connection:
@@ -87,9 +93,38 @@ def seed_firm(engine: Engine, *, name: str = "Test Firm") -> SeededFirm:
             {"p": proposal_id, "f": firm_id},
         )
 
+        connection.execute(
+            text(
+                "INSERT INTO import_batches (id, firm_id, label, item_count) "
+                "VALUES (:b, :f, 'October calls', 1)"
+            ),
+            {"b": batch_id, "f": firm_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO import_items (id, firm_id, batch_id, position, reference, "
+                "  transcript, transcript_fingerprint, transcript_simhash, state) "
+                "VALUES (:i, :f, :b, 0, 'call-1.txt', 'Prospect: one A please.', "
+                "        repeat('a', 64), 42, 'queued')"
+            ),
+            {"i": item_id, "b": batch_id, "f": firm_id},
+        )
+
+        connection.execute(
+            text(
+                "INSERT INTO signing_events (id, firm_id, proposal_id, event, "
+                "  provider_event_id, signed_at) "
+                "VALUES (:s, :f, :p, 'signed', 'evt-seed', now())"
+            ),
+            {"s": signing_event_id, "f": firm_id, "p": proposal_id},
+        )
+
     return SeededFirm(
         id=firm_id,
         api_key_hash=key_hash,
         fee_table_version_id=version_id,
         proposal_id=proposal_id,
+        import_batch_id=batch_id,
+        import_item_id=item_id,
+        signing_event_id=signing_event_id,
     )

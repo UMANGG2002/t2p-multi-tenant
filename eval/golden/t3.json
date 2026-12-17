@@ -1,0 +1,17 @@
+{
+  "transcript": "t3.txt",
+  "client_name_contains": ["Marcus"],
+  "notes": "Freelance designer: one sole-proprietor business and one personal return. Bookkeeping is 'next year, but not now', so it is not a line this year; a model may raise it for review, which is acceptable but not required. Crypto across three exchanges is not in any firm's catalogue, so it must go to review. The ten-percent discount is a pricing decision a person must make, so it must go to review.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "my personal return"},
+    {"service": "sole_prop_business", "quantity": 1, "because": "freelance designer, my own small business"}
+  ],
+  "expected_review_items": [
+    {"about": "crypto", "match_any": ["crypto", "exchange", "digital asset", "bitcoin"], "because": "crypto trading is outside the catalogue; a person must decide how to handle it"},
+    {"about": "discount", "match_any": ["discount", "ten percent", "10%", "10 percent", "off"], "because": "a price concession a person must approve"}
+  ],
+  "optional_review_items": [
+    {"about": "future_bookkeeping", "match_any": ["bookkeep", "next year"], "because": "bookkeeping was declined for now; raising it for later is acceptable but not expected"}
+  ],
+  "forbidden_services": ["s_corp_return", "rental_property", "k1_forms", "extra_state", "planning_meeting", "bookkeeping_monthly"]
+}

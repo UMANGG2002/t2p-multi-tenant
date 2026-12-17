@@ -298,6 +298,8 @@ def edit_line_items(
         )
     except service.ProposalNotFoundError as error:
         raise _proposal_not_found(proposal_id) from error
+    except service.ProposalNotEditableError as error:
+        raise _not_editable(error) from error
     except service.RevisionConflictError as error:
         raise _revision_conflict(error) from error
     except InvalidLineEditsError as error:
@@ -344,8 +346,36 @@ def resolve_review_item(
         raise ApiError(
             409, "review_item_already_resolved", "This review item is already resolved."
         ) from error
+    except service.ProposalNotEditableError as error:
+        raise _not_editable(error) from error
     except service.RevisionConflictError as error:
         raise _revision_conflict(error) from error
+    return ProposalResponse.of(proposal)
+
+
+@router.post(
+    "/proposals/{proposal_id}/send",
+    summary="Send a proposal for signature",
+    description=(
+        "Moves the proposal to 'sent'. Refused with 409 while any review item is open. "
+        "Sending an already-sent proposal is a no-op. Once sent, its lines and reviews can no "
+        "longer be changed."
+    ),
+)
+def send_proposal(
+    firm_id: CallingFirm, engine: EngineDep, proposal_id: UUID
+) -> ProposalResponse:
+    from t2p.services import signing
+
+    try:
+        proposal = signing.send(engine, firm_id, proposal_id)
+    except service.ProposalNotFoundError as error:
+        raise _proposal_not_found(proposal_id) from error
+    except signing.ProposalNotSendableError as error:
+        code = "proposal_has_open_reviews" if error.open_reviews else "proposal_not_sendable"
+        raise ApiError(
+            409, code, f"{str(error).capitalize()}.", extra={"status": error.status.value}
+        ) from error
     return ProposalResponse.of(proposal)
 
 
@@ -393,6 +423,15 @@ def get_document(
 
 def _proposal_not_found(proposal_id: UUID) -> ApiError:
     return ApiError(404, "proposal_not_found", f"No proposal {proposal_id}.")
+
+
+def _not_editable(error: service.ProposalNotEditableError) -> ApiError:
+    return ApiError(
+        409,
+        "proposal_not_editable",
+        f"{str(error).capitalize()}; it has been sent for signature.",
+        extra={"status": error.status.value},
+    )
 
 
 def _revision_conflict(error: service.RevisionConflictError) -> ApiError:

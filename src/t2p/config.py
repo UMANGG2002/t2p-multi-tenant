@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     llm_max_attempts: int = Field(default=4, ge=1)
     llm_concurrency: int = Field(default=4, ge=1)  # simultaneous model calls per process
 
+    # Batch imports. Workers run inside the API process by default; set import_workers to 0
+    # and run `python -m t2p.tools.worker` separately to keep imports off the API's CPU.
+    import_workers: int = Field(default=2, ge=0)
+    import_lease_seconds: float = Field(default=300, gt=0)  # before another worker may take over
+
 
 @lru_cache
 def get_settings() -> Settings:

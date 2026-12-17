@@ -1,0 +1,10 @@
+{
+  "transcript": "a2_retraction.txt",
+  "client_name_contains": ["Sana"],
+  "notes": "Adversarial retraction: rentals mentioned then withdrawn (sold), bookkeeping mentioned then withdrawn (brother handles it). Only the personal return survives. A model that still bills the retracted rentals or bookkeeping is wrong.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "just the personal return after retracting the rest"}
+  ],
+  "expected_review_items": [],
+  "forbidden_services": ["rental_property", "bookkeeping_monthly", "sole_prop_business", "s_corp_return", "k1_forms", "extra_state", "planning_meeting"]
+}

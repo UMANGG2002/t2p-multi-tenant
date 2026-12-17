@@ -38,8 +38,10 @@ def model() -> TranscriptModel:
 
 @pytest.fixture
 def app(app_engine: Engine, model: TranscriptModel) -> FastAPI:
+    # run_workers=False: tests drive the import queue themselves, so what they observe is
+    # never a race with a background thread.
     gateway = ModelGateway(model, RetryPolicy(max_attempts=1))
-    return create_app(Settings(), engine=app_engine, gateway=gateway)
+    return create_app(Settings(), engine=app_engine, gateway=gateway, run_workers=False)
 
 
 @pytest.fixture
@@ -119,3 +121,22 @@ def firm_with_proposal(
     firm = sign_up(client, name)
     put_fee_table(client, firm)
     return firm, create_proposal(client, firm, model, transcript=f"{TRANSCRIPT}\n({name})")
+
+
+def drain_imports(app: FastAPI, model: TranscriptModel, *, passes: int = 10) -> int:
+    """Work through every queued import item, as the background workers would.
+
+    Returns how many items were worked on. Runs a bounded number of passes so a test can
+    never hang on an item that keeps being queued again.
+    """
+    from t2p.llm import ModelGateway, RetryPolicy
+    from t2p.workers.imports import work_once
+
+    gateway = ModelGateway(model, RetryPolicy(max_attempts=1))
+    worked = 0
+    for _ in range(passes):
+        did = work_once(app.state.engine, gateway, lease_seconds=60)
+        worked += did
+        if did == 0:
+            break
+    return worked

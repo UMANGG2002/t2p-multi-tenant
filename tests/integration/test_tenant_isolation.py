@@ -144,6 +144,21 @@ def test_updating_another_firms_row_changes_nothing(
             "VALUES (:other, :other_proposal, 1, 'raised_by_model', 'x', '')",
             id="review_items",
         ),
+        pytest.param(
+            "INSERT INTO import_batches (firm_id, label, item_count) VALUES (:other, 'x', 1)",
+            id="import_batches",
+        ),
+        pytest.param(
+            "INSERT INTO import_items (firm_id, batch_id, position, transcript, "
+            "  transcript_fingerprint, transcript_simhash, state) "
+            "VALUES (:other, :other_batch, 1, 'x', repeat('b', 64), 1, 'queued')",
+            id="import_items",
+        ),
+        pytest.param(
+            "INSERT INTO signing_events (firm_id, proposal_id, event, provider_event_id, "
+            "  signed_at) VALUES (:other, :other_proposal, 'signed', 'evt-x', now())",
+            id="signing_events",
+        ),
     ],
 )
 def test_writing_a_row_for_another_firm_is_refused(
@@ -159,6 +174,7 @@ def test_writing_a_row_for_another_firm_is_refused(
                 "other": firm_b.id,
                 "other_version": firm_b.fee_table_version_id,
                 "other_proposal": firm_b.proposal_id,
+                "other_batch": firm_b.import_batch_id,
             },
         )
 
@@ -201,6 +217,21 @@ def test_a_child_row_cannot_point_at_another_firms_parent(
             "VALUES (:firm, :other_proposal, 3, 'raised_by_model', 'x', '')",
             id="review-item-on-another-firms-proposal",
         ),
+        pytest.param(
+            "INSERT INTO signing_events (firm_id, proposal_id, event, provider_event_id, "
+            "  signed_at) VALUES (:firm, :other_proposal, 'signed', 'evt-y', now())",
+            id="signing-event-on-another-firms-proposal",
+        ),
+        pytest.param(
+            "INSERT INTO import_items (firm_id, batch_id, position, transcript, "
+            "  transcript_fingerprint, transcript_simhash, state) "
+            "VALUES (:firm, :other_batch, 4, 'x', repeat('c', 64), 1, 'queued')",
+            id="item-in-another-firms-import",
+        ),
+        pytest.param(
+            "UPDATE import_items SET proposal_id = :other_proposal WHERE firm_id = :firm",
+            id="item-pointing-at-another-firms-proposal",
+        ),
     ],
 )
 def test_a_proposal_row_cannot_point_at_another_firms_data(
@@ -213,6 +244,7 @@ def test_a_proposal_row_cannot_point_at_another_firms_data(
                 "firm": firm_a.id,
                 "other_version": firm_b.fee_table_version_id,
                 "other_proposal": firm_b.proposal_id,
+                "other_batch": firm_b.import_batch_id,
             },
         )
 
@@ -250,6 +282,12 @@ def test_a_firms_current_version_must_be_its_own(
         pytest.param("DELETE FROM proposals", id="delete-proposal"),
         pytest.param("DELETE FROM review_items", id="delete-review-item"),
         pytest.param("UPDATE review_items SET reason = 'x'", id="change-a-review-reason"),
+        pytest.param("UPDATE import_items SET transcript = 'x'", id="change-an-import-transcript"),
+        pytest.param("DELETE FROM import_items", id="delete-an-import-item"),
+        pytest.param("DELETE FROM import_batches", id="delete-an-import-batch"),
+        pytest.param("UPDATE import_batches SET label = 'x'", id="relabel-an-import"),
+        pytest.param("DELETE FROM signing_events", id="delete-a-signing-event"),
+        pytest.param("UPDATE signing_events SET event = 'declined'", id="change-a-signing-event"),
     ],
 )
 def test_history_and_identity_cannot_be_changed_by_the_application(

@@ -75,3 +75,14 @@ def firm_id_for_api_key(connection: Connection, key_hash: bytes) -> UUID | None:
             api_keys.c.key_hash == key_hash, api_keys.c.revoked_at.is_(None)
         )
     ).scalar_one_or_none()
+
+
+def webhook_secret_ciphertext(tx: TenantTx) -> bytes | None:
+    """The encrypted webhook secret of the firm in scope, or None if there is no such firm.
+
+    Row-level security confines this to the firm the transaction is scoped to, so a webhook
+    scoped to firm A can never read firm B's secret.
+    """
+    return tx.connection.execute(
+        select(firms.c.webhook_secret_ciphertext).where(firms.c.id == tx.firm_id)
+    ).scalar_one_or_none()

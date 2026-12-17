@@ -1,0 +1,14 @@
+{
+  "transcript": "t2.txt",
+  "client_name_contains": ["Dana"],
+  "notes": "S corp company return plus a personal return. Monthly bookkeeping, ongoing, means twelve. Quarterly planning means four. Five K-1s received; the firm's free-unit rule is applied in code, so the quantity is the total five.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "my personal return"},
+    {"service": "s_corp_return", "quantity": 1, "because": "S corp, the company return"},
+    {"service": "bookkeeping_monthly", "quantity": 12, "because": "bookkeeping every month, ongoing -> 12"},
+    {"service": "planning_meeting", "quantity": 4, "because": "meet quarterly to plan -> 4"},
+    {"service": "k1_forms", "quantity": 5, "because": "five K-1s every year; total, not minus free"}
+  ],
+  "expected_review_items": [],
+  "forbidden_services": ["sole_prop_business", "rental_property", "extra_state"]
+}

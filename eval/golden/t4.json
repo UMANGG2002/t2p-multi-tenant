@@ -1,0 +1,12 @@
+{
+  "transcript": "t4.txt",
+  "client_name_contains": ["Helen"],
+  "notes": "Single personal return. Lives and works in Texas, so no state beyond residence (and Texas has no state income tax); no extra-state line. Three rental houses. Two K-1s from a family partnership; the quantity is the total two, with the firm's free-unit rule applied in code.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "just my personal return, single"},
+    {"service": "rental_property", "quantity": 3, "because": "three rental houses"},
+    {"service": "k1_forms", "quantity": 2, "because": "two K-1s from a family partnership"}
+  ],
+  "expected_review_items": [],
+  "forbidden_services": ["sole_prop_business", "s_corp_return", "extra_state", "bookkeeping_monthly", "planning_meeting"]
+}

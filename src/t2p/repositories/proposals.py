@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from t2p.db import TenantTx
 from t2p.db.tables import fee_table_versions, proposal_lines, proposals, review_items
+from t2p.domain.imports import to_signed
 from t2p.domain.pricing import parse_rule
 from t2p.domain.proposals import (
     EditedLines,
@@ -35,6 +36,7 @@ class NewProposal:
     client_name: str | None
     transcript: str
     transcript_fingerprint: str
+    transcript_simhash: int
     extraction: dict[str, Any]
     lines: tuple[ProposalLine, ...]
     review_items: tuple[ProposalReviewItem, ...]
@@ -106,6 +108,7 @@ def insert_proposal(tx: TenantTx, new: NewProposal) -> bool:
             client_name=new.client_name,
             transcript=new.transcript,
             transcript_fingerprint=new.transcript_fingerprint,
+            transcript_simhash=to_signed(new.transcript_simhash),
             extraction=new.extraction,
         )
         .on_conflict_do_nothing(index_elements=["firm_id", "transcript_fingerprint"])
@@ -190,7 +193,7 @@ def record_change(tx: TenantTx, proposal_id: UUID, *, status: ProposalStatus) ->
     """Mark the proposal changed: set its status, bump its revision and updated_at."""
     tx.connection.execute(
         update(proposals)
-        .where(proposals.c.id == proposal_id)
+        .where(proposals.c.firm_id == tx.firm_id, proposals.c.id == proposal_id)
         .values(status=status.value, revision=proposals.c.revision + 1, updated_at=func.now())
     )
 
@@ -204,7 +207,7 @@ def get(tx: TenantTx, proposal_id: UUID, *, for_update: bool = False) -> Proposa
     query = (
         select(proposals, fee_table_versions.c.version.label("fee_table_version"))
         .join(fee_table_versions, fee_table_versions.c.id == proposals.c.fee_table_version_id)
-        .where(proposals.c.firm_id == tx.firm_id, proposals.c.id == proposal_id)
+        .where(proposals.c.id == proposal_id)
     )
     if for_update:
         query = query.with_for_update(of=proposals)
@@ -321,3 +324,33 @@ def list_summaries(
         )
         for row in tx.connection.execute(query)
     ]
+
+
+def record_signing_event(
+    tx: TenantTx,
+    *,
+    proposal_id: UUID,
+    event: str,
+    provider_event_id: str,
+    signed_at: datetime,
+) -> bool:
+    """Store a signing event. False when this event is already stored (a provider replay).
+
+    The unique (firm_id, provider_event_id) constraint decides, so the same delivery arriving
+    twice is recorded and applied once.
+    """
+    from t2p.db.tables import signing_events
+
+    inserted = tx.connection.execute(
+        pg_insert(signing_events)
+        .values(
+            firm_id=tx.firm_id,
+            proposal_id=proposal_id,
+            event=event,
+            provider_event_id=provider_event_id,
+            signed_at=signed_at,
+        )
+        .on_conflict_do_nothing(index_elements=["firm_id", "provider_event_id"])
+        .returning(signing_events.c.id)
+    ).scalar_one_or_none()
+    return inserted is not None

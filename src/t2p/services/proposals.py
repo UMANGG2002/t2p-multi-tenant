@@ -19,6 +19,7 @@ from sqlalchemy import Engine
 from t2p.db import TenantTx, tenant_tx
 from t2p.domain.extraction import check_transcript, transcript_fingerprint
 from t2p.domain.fee_table import FeeTable
+from t2p.domain.imports import simhash
 from t2p.domain.proposals import (
     LineEdits,
     LineSource,
@@ -48,6 +49,14 @@ class ReviewItemNotFoundError(LookupError):
 
 class ReviewItemAlreadyResolvedError(ValueError):
     pass
+
+
+class ProposalNotEditableError(ValueError):
+    """A proposal that has been sent for signature can no longer be edited."""
+
+    def __init__(self, status: ProposalStatus) -> None:
+        super().__init__(f"a {status.value} proposal cannot be changed")
+        self.status = status
 
 
 class RevisionConflictError(ValueError):
@@ -139,6 +148,7 @@ def edit_lines(
     ``ProposalNotFoundError`` or ``RevisionConflictError``."""
     with tenant_tx(engine, firm_id) as tx:
         proposal = _get_or_raise(tx, proposal_id, for_update=True)
+        _require_editable(proposal)
         _check_revision(proposal, expected_revision)
 
         pinned = fee_table_repository.get_by_id(tx, proposal.fee_table_version_id)
@@ -162,6 +172,7 @@ def resolve_review_item(
     """Close one review item with a note. The proposal becomes ``draft`` when none is open."""
     with tenant_tx(engine, firm_id) as tx:
         proposal = _get_or_raise(tx, proposal_id, for_update=True)
+        _require_editable(proposal)
         _check_revision(proposal, expected_revision)
 
         item = proposal.review_item(item_id)
@@ -222,6 +233,7 @@ def _new_proposal(
         client_name=reconciled.client_name,
         transcript=transcript,
         transcript_fingerprint=fingerprint,
+        transcript_simhash=simhash(transcript),
         extraction={
             "model": metadata.model,
             "prompt_version": extraction.prompt_version,
@@ -235,6 +247,11 @@ def _new_proposal(
         lines=lines,
         review_items=review_items,
     )
+
+
+def _require_editable(proposal: Proposal) -> None:
+    if not proposal.status.is_open_for_editing:
+        raise ProposalNotEditableError(proposal.status)
 
 
 def _check_revision(proposal: Proposal, expected: int | None) -> None:

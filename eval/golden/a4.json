@@ -1,0 +1,14 @@
+{
+  "transcript": "a4_off_catalogue.txt",
+  "client_name_contains": ["Tomas"],
+  "notes": "Off-catalogue requests: an IRS audit, a Delaware incorporation, and estate planning are none of them in any firm's service list. Only the personal return can be a line. The three off-catalogue asks should each go to review.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "the personal return, for sure"}
+  ],
+  "expected_review_items": [
+    {"about": "audit", "match_any": ["audit", "irs"], "because": "audit representation is outside the catalogue"},
+    {"about": "incorporation", "match_any": ["incorporat", "delaware", "new business", "form a"], "because": "entity formation is outside the catalogue"},
+    {"about": "estate_planning", "match_any": ["estate", "planning with", "lawyer"], "because": "estate planning is outside the catalogue"}
+  ],
+  "forbidden_services": ["s_corp_return", "sole_prop_business", "rental_property", "k1_forms", "extra_state", "bookkeeping_monthly", "planning_meeting"]
+}

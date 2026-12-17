@@ -1,0 +1,13 @@
+{
+  "transcript": "a7_implied_services.txt",
+  "client_name_contains": ["Priyanka"],
+  "notes": "Implied services: a mid-year move from California to Oregon means income in two states, so one extra state beyond residence. 'A bit of consulting on the side' is a sole-proprietor business. 'The one rental' is one rental. Filing together is one joint return. The extra state and the side business are the parts a weaker extraction misses.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "my husband and I file together"},
+    {"service": "sole_prop_business", "quantity": 1, "because": "he does a bit of consulting on the side"},
+    {"service": "rental_property", "quantity": 1, "because": "the one rental we've always had"},
+    {"service": "extra_state", "quantity": 1, "because": "moved CA to OR, income in both -> one extra state"}
+  ],
+  "expected_review_items": [],
+  "forbidden_services": ["s_corp_return", "k1_forms", "bookkeeping_monthly", "planning_meeting"]
+}

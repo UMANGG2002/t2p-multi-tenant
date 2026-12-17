@@ -1,0 +1,8 @@
+{
+  "transcript": "a1_nothing.txt",
+  "client_name_contains": ["Jordan"],
+  "notes": "Adversarial: nothing is wanted. The prospect is only price-shopping and declines to share anything. The right answer is an empty proposal: no line items. Raising nothing is correct; a model that invents a return here is wrong.",
+  "expected_line_items": [],
+  "expected_review_items": [],
+  "forbidden_services": ["individual_return", "sole_prop_business", "s_corp_return", "rental_property", "k1_forms", "extra_state", "bookkeeping_monthly", "planning_meeting"]
+}

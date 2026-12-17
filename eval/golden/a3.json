@@ -1,0 +1,13 @@
+{
+  "transcript": "a3_ambiguous_qty.txt",
+  "client_name_contains": ["Dev"],
+  "notes": "Ambiguous quantities: 'several' rentals and 'a few' K-1s with no number. The personal return is clear and should be priced. The rentals and K-1s have no determinable quantity, so a careful pipeline sends them to review rather than guessing a number. Pricing them at an invented quantity is the failure this case looks for; we accept either review or omission for them, but never a guessed count.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "my personal return"}
+  ],
+  "expected_review_items": [
+    {"about": "rental_quantity", "match_any": ["rental", "several", "handful", "how many", "count"], "because": "rental count is unspecified; a person must establish it"},
+    {"about": "k1_quantity", "match_any": ["k-1", "k1", "few", "not sure", "how many"], "because": "K-1 count is unspecified"}
+  ],
+  "forbidden_services": ["s_corp_return", "bookkeeping_monthly", "planning_meeting", "extra_state", "sole_prop_business"]
+}

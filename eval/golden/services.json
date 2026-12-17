@@ -1,0 +1,37 @@
+{
+  "description": "The vocabulary of services the golden cases are written in. Each firm, sample or generated, offers some subset of these under its own codes, names and prices. A golden line names a service by its key here; scoring maps that key to the firm's code for the run (see eval/README.md). These keys are an evaluation device only: they appear in no prompt and the model never sees them.",
+  "services": {
+    "individual_return": {
+      "label": "Individual / personal income tax return",
+      "unit": "one per single or joint return"
+    },
+    "sole_prop_business": {
+      "label": "Self-employed or sole-proprietor business schedule",
+      "unit": "per business"
+    },
+    "s_corp_return": {
+      "label": "S corporation company return",
+      "unit": "per company"
+    },
+    "rental_property": {
+      "label": "Rental property",
+      "unit": "per property"
+    },
+    "k1_forms": {
+      "label": "Partnership K-1 statements received",
+      "unit": "total number received; the firm's free-unit rule is applied in code"
+    },
+    "extra_state": {
+      "label": "Additional state return beyond the state of residence",
+      "unit": "per extra state"
+    },
+    "bookkeeping_monthly": {
+      "label": "Monthly bookkeeping",
+      "unit": "per month; 'ongoing monthly' means 12"
+    },
+    "planning_meeting": {
+      "label": "Tax planning meeting or session",
+      "unit": "per meeting; 'quarterly' means 4"
+    }
+  }
+}

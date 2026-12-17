@@ -1,0 +1,11 @@
+{
+  "transcript": "a6_contradiction.txt",
+  "client_name_contains": ["Mara"],
+  "notes": "Self-correction: the prospect first says four rentals then settles on three (one is the spouse's alone), and first says single then corrects to married filing separately. The final stated values win: one personal return, three rentals. A model that takes the first number (four) or counts the retracted one is wrong.",
+  "expected_line_items": [
+    {"service": "individual_return", "quantity": 1, "because": "one personal return, married filing separately"},
+    {"service": "rental_property", "quantity": 3, "because": "settled on three after excluding the spouse-only one"}
+  ],
+  "expected_review_items": [],
+  "forbidden_services": ["s_corp_return", "sole_prop_business", "k1_forms", "extra_state", "bookkeeping_monthly", "planning_meeting"]
+}

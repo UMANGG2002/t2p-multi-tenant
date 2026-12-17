@@ -61,3 +61,17 @@ def authenticate(engine: Engine, presented_key: str) -> UUID | None:
 def get_own_firm(engine: Engine, firm_id: UUID) -> FirmRecord:
     with tenant_tx(engine, firm_id) as tx:
         return firm_repository.get_firm(tx)
+
+
+def webhook_secret_for(engine: Engine, secret_box: SecretBox, firm_id: UUID) -> str | None:
+    """A firm's webhook secret, decrypted, or None if there is no such firm.
+
+    Used by the webhook route, which has no API key: the firm id comes from the URL and
+    becomes the transaction scope, so only that firm's row is visible. Decryption binds the
+    firm id as associated data, so a secret can only be read for the firm it belongs to.
+    """
+    with tenant_tx(engine, firm_id) as tx:
+        ciphertext = firm_repository.webhook_secret_ciphertext(tx)
+    if ciphertext is None:
+        return None
+    return secret_box.decrypt(ciphertext, firm_id=firm_id)
