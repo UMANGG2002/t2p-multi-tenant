@@ -8,9 +8,29 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: t2p
+          POSTGRES_USER: t2p_owner
+          POSTGRES_PASSWORD: t2p_owner_dev_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U t2p_owner -d t2p"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
+    env:
+      # In CI a missing database is a failure, not a skip.
+      T2P_REQUIRE_DB: "1"
+
     steps:
       # Actions are pinned to full commit SHAs: a moved tag cannot change what runs here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

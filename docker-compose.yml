@@ -1,12 +1,15 @@
 name: t2p
 
+x-database-urls: &database-urls
+  # The API connects as t2p_app (no superuser, no row-level security bypass, owns nothing).
+  DATABASE_URL: postgresql+psycopg://t2p_app:${APP_DB_PASSWORD:-t2p_app_dev_only}@postgres:5432/t2p
+
 services:
   postgres:
     image: postgres:18
     environment:
       POSTGRES_DB: t2p
-      # Bootstrap superuser. It owns the schema and runs migrations only;
-      # the API connects as a separate non-superuser role (added with the database stage).
+      # Bootstrap superuser. It owns the schema and runs migrations only.
       POSTGRES_USER: t2p_owner
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-t2p_owner_dev_only}
     ports:
@@ -21,14 +24,24 @@ services:
       timeout: 3s
       retries: 30
 
-  api:
+  # One-shot: applies migrations as the owner and sets t2p_app's password, then exits.
+  migrate:
     build: .
-    env_file:
-      - path: .env
-        required: false
+    command: ["python", "-m", "t2p.db.migrate"]
+    environment:
+      <<: *database-urls
+      MIGRATION_DATABASE_URL: postgresql+psycopg://t2p_owner:${POSTGRES_PASSWORD:-t2p_owner_dev_only}@postgres:5432/t2p
     depends_on:
       postgres:
         condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      <<: *database-urls
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8000:8000"
 

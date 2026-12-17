@@ -9,6 +9,9 @@ dependencies = [
     "uvicorn[standard]>=0.58",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
+    "sqlalchemy>=2.1",
+    "psycopg[binary]>=3.3",
+    "alembic>=1.20",
 ]
 
 [dependency-groups]
@@ -31,6 +34,9 @@ packages = ["src/t2p"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
+markers = [
+    "integration: needs PostgreSQL (start it with: docker compose up -d postgres)",
+]
 
 # ---------------------------------------------------------------- coverage
 [tool.coverage.run]

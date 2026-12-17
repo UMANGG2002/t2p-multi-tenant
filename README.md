@@ -14,10 +14,23 @@ Four guarantees shape every module:
 
 ```bash
 uv sync --frozen   # install the exact locked dependencies into .venv
-uv run pytest      # run all tests
+docker compose up -d postgres   # Postgres 18 for integration tests
+uv run pytest      # run all tests (integration tests skip with a hint if Postgres is down)
+uv run pytest -m "not integration"          # pure tests only, no database needed
 uv run pytest tests/unit --cov=t2p.domain   # domain tests with branch coverage (expect 100%)
-docker compose up --build   # Postgres 18 + API on http://localhost:8000 (docs at /docs)
+docker compose up --build   # Postgres 18, migrations, then the API on http://localhost:8000/docs
 ```
+
+## How firm isolation is enforced
+
+Three independent layers, any one of which blocks a cross-firm read or write
+(details in [0004](docs/decisions/0004-database-and-isolation.md)):
+
+1. **Row-level security**, forced on every table. Each transaction sets the caller's firm;
+   with no firm set, every table is empty.
+2. **A runtime role** (`t2p_app`) that is not a superuser, cannot bypass row-level security,
+   owns nothing, and cannot change fee table history.
+3. **Composite foreign keys** `(firm_id, id)`, so no row can point at another firm's data.
 
 ## Build status
 
@@ -26,6 +39,7 @@ docker compose up --build   # Postgres 18 + API on http://localhost:8000 (docs a
 | 0 | Scaffold, Docker, CI | done |
 | 1 | Pricing rules (`src/t2p/domain/pricing`) | done |
 | 2 | Fee tables (`src/t2p/domain/fee_table`) and sample firms (`data/firms`) | done |
+| 3 | Database, migrations and firm isolation (`src/t2p/db`) | done |
 
 ## Design decisions
 
@@ -34,3 +48,4 @@ Short records of each non-obvious choice live in [`docs/decisions/`](docs/decisi
 - [0001: Stack and model framework](docs/decisions/0001-stack.md)
 - [0002: Pricing rules](docs/decisions/0002-pricing-rules.md), including how to add a rule type
 - [0003: Fee table validation](docs/decisions/0003-fee-table-validation.md)
+- [0004: Database access and firm isolation](docs/decisions/0004-database-and-isolation.md)
