@@ -29,11 +29,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \
     PYDANTIC_AI_NO_BANNER=1 \
-    PYDANTIC_AI_NO_VERSION_CHECK=1
+    PYDANTIC_AI_NO_VERSION_CHECK=1 \
+    PYTHONPATH="/app"
 
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
+
+# The in-process /evals endpoints (see src/t2p/api/routes/evals.py) import eval.harness.* and
+# read eval/golden and data/firms at runtime; they are the only reason these ship in this image.
+COPY --chown=app:app eval ./eval
+COPY --chown=app:app data ./data
 
 USER app
 EXPOSE 8000

@@ -1,4 +1,5 @@
 {
+  "tag": "adversarial",
   "transcript": "a6_contradiction.txt",
   "client_name_contains": ["Mara"],
   "notes": "Self-correction: the prospect first says four rentals then settles on three (one is the spouse's alone), and first says single then corrects to married filing separately. The final stated values win: one personal return, three rentals. A model that takes the first number (four) or counts the retracted one is wrong.",

@@ -1,11 +1,15 @@
-"""The proposal as a document, in Markdown or HTML.
+"""The proposal as a client-facing document, in Markdown or HTML.
+
+This is what the client receives: who it is from and for, the services and their fees, the total
+and a place to accept. Internal workings stay out of it: review items (open or resolved), status,
+fee-table version and fee-table codes live in the API only. Open review items still block sending
+(see ``signing.send``), so a document with undecided questions never reaches a client.
 
 Both formats are built from the same ``Proposal`` and use its ``total``, so the document always
-matches the API. Open review items come first, because the proposal must not go out until a
-person has decided them.
+matches the API.
 
-Every value that came from a firm, a client or the model (names, codes, evidence, notes) is
-escaped, so text in a transcript cannot inject markup, links or scripts into the document.
+Every value that came from a firm, a client or the model (names, notes) is escaped, so text in a
+transcript cannot inject markup, links or scripts into the document.
 """
 
 import html
@@ -14,13 +18,14 @@ from dataclasses import dataclass
 from typing import Final
 
 from t2p.domain.money import format_cents
-from t2p.domain.proposals.model import Proposal, ProposalReviewItem, ProposalStatus
+from t2p.domain.proposals.model import Proposal
 
-_STATUS_LABELS: Final = {
-    ProposalStatus.DRAFT: "Draft",
-    ProposalStatus.NEEDS_REVIEW: "Needs review",
-}
 NO_CLIENT_NAME: Final = "Client name not found"
+INTRO: Final = (
+    "Thank you for the opportunity to work with you. This proposal sets out the services we "
+    "discussed and the fee for each."
+)
+ACCEPTANCE: Final = "By signing below, you accept this proposal and the fees set out above."
 
 
 @dataclass(frozen=True)
@@ -34,15 +39,19 @@ class ProposalDocument:
 
     @property
     def date(self) -> str:
-        return self.proposal.created_at.date().isoformat()
+        """Written out, for example ``December 17, 2026``."""
+        day = self.proposal.created_at.date()
+        return f"{day:%B} {day.day}, {day.year}"
 
     @property
-    def status_label(self) -> str:
-        return _STATUS_LABELS[self.proposal.status]
+    def reference(self) -> str:
+        """A short, stable reference the client can quote, for example ``P-3F2A91C0``."""
+        return f"P-{self.proposal.id.hex[:8].upper()}"
 
     @property
-    def resolved_review_items(self) -> tuple[ProposalReviewItem, ...]:
-        return tuple(item for item in self.proposal.review_items if not item.is_open)
+    def monogram(self) -> str:
+        """The firm's first letter or digit, for the masthead mark."""
+        return next((char.upper() for char in self.firm_name if char.isalnum()), "·")
 
 
 # ---------------------------------------------------------------------------------- Markdown
@@ -66,48 +75,40 @@ def render_markdown(document: ProposalDocument) -> str:
     out: list[str] = [
         f"# Proposal for {markdown_text(document.client_label)}",
         "",
-        f"**From:** {markdown_text(document.firm_name)}  ",
+        f"**Prepared by:** {markdown_text(document.firm_name)}  ",
         f"**Date:** {document.date}  ",
-        f"**Status:** {document.status_label}  ",
-        f"**Priced from:** fee table version {proposal.fee_table_version}",
+        f"**Reference:** {document.reference}",
+        "",
+        INTRO,
+        "",
+        "## Services",
         "",
     ]
-
-    open_items = proposal.open_review_items
-    if open_items:
-        out += [f"## Needs review before sending ({len(open_items)})", ""]
-        for item in open_items:
-            out.append(f"- **{markdown_text(item.reason)}**")
-            if item.evidence:
-                out.append(f"  Evidence: “{markdown_text(item.evidence)}”")
-        out.append("")
-
-    out += ["## Services", ""]
     if proposal.lines:
         out += [
-            "| Service | Code | Quantity | Unit price | Pricing | Amount |",
-            "|---|---|---:|---:|---|---:|",
+            "| Service | Quantity | Unit price | Pricing | Amount |",
+            "|---|---:|---:|---|---:|",
         ]
         out += [
-            f"| {markdown_text(line.name)} | {markdown_text(line.code)} | {line.quantity} "
-            f"| {format_cents(line.unit_price)} | {markdown_text(line.pricing_note)} "
-            f"| {format_cents(line.line_total)} |"
+            f"| {markdown_text(line.name)} | {line.quantity} | {format_cents(line.unit_price)} "
+            f"| {markdown_text(line.pricing_note)} | {format_cents(line.line_total)} |"
             for line in proposal.lines
         ]
-        out.append(f"| **Total** | | | | | **{format_cents(proposal.total)}** |")
+        out.append(f"| **Total** | | | | **{format_cents(proposal.total)}** |")
     else:
         out += ["No services on this proposal yet.", "", f"**Total:** {format_cents(0)}"]
-    out.append("")
 
-    resolved = document.resolved_review_items
-    if resolved:
-        out += ["## Review notes", ""]
-        out += [
-            f"- {markdown_text(item.reason)}: {markdown_text(item.resolution_note or '')}"
-            for item in resolved
-        ]
-        out.append("")
-
+    out += [
+        "",
+        "## Acceptance",
+        "",
+        ACCEPTANCE,
+        "",
+        "Signature: ______________________________  ",
+        "Name: ______________________________  ",
+        "Date: ______________________________",
+        "",
+    ]
     return "\n".join(out)
 
 
@@ -118,78 +119,120 @@ def _e(value: str) -> str:
     return html.escape(value, quote=True)
 
 
+# Inline only: the route's Content-Security-Policy allows no fonts, images or outside styles.
 _STYLE: Final = """
-body{font:15px/1.5 system-ui,sans-serif;color:#1a1a1a;max-width:860px;margin:2rem auto;padding:0 1rem}
-h1{font-size:1.6rem;margin:0 0 .5rem}h2{font-size:1.15rem;margin:1.75rem 0 .5rem}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem 1rem;margin:0}dt{color:#555}dd{margin:0}
-table{width:100%;border-collapse:collapse}th,td{padding:.45rem .5rem;border-bottom:1px solid #e5e5e5;text-align:left}
-th{font-weight:600;color:#555;font-size:.85rem}.num{text-align:right;font-variant-numeric:tabular-nums}
-tfoot td{font-weight:700;border-bottom:0}code{font-size:.85em}
-.review{border:1px solid #e0b252;background:#fff8e6;border-radius:6px;padding:.75rem 1rem}
-.review ul{margin:.25rem 0 0;padding-left:1.1rem}.evidence{color:#555;font-style:italic}
+:root{--ink:#0f1b2d;--muted:#5d6b7e;--line:#e6e2d8;--paper:#fffdf8;--accent:#b8893b;--wash:#f6f1e6}
+*{box-sizing:border-box}
+html{background:#ece7dc}
+body{margin:0;padding:3rem 1rem;color:var(--ink);font:15px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.sheet{max-width:860px;margin:0 auto;background:var(--paper);border-radius:4px;overflow:hidden;box-shadow:0 1px 2px rgba(15,27,45,.06),0 24px 60px -20px rgba(15,27,45,.28)}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.6rem 3.5rem;background:var(--ink);color:#fff}
+.brand{display:flex;align-items:center;gap:.85rem;min-width:0}
+.mark{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:1.5px solid var(--accent);border-radius:50%;color:var(--accent);font:600 1.05rem/1 Georgia,"Times New Roman",serif}
+.firm{font-weight:600;letter-spacing:.01em;overflow-wrap:anywhere}
+.kind{flex:none;font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:#c9d1dc}
+.body{padding:3.25rem 3.5rem 2.75rem}
+.eyebrow{margin:0 0 .4rem;font-size:.72rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0;font:400 2.75rem/1.1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.lede{max-width:34rem;margin:1.1rem 0 0;color:var(--muted);font-size:1.02rem}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin:2.5rem 0 0;padding:1.25rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.meta div{min-width:0}
+dt{font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+dd{margin:.2rem 0 0;font-weight:500;overflow-wrap:anywhere}
+h2{margin:2.75rem 0 1rem;font:400 1.45rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+table{width:100%;border-collapse:collapse}
+th{padding:0 .75rem .65rem;font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1.5px solid var(--ink)}
+td{padding:1rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.service{display:block;font-weight:500;overflow-wrap:anywhere}
+.note{display:block;margin-top:.15rem;font-size:.82rem;color:var(--muted)}
+tfoot td{padding:1.15rem .75rem;border:0;background:var(--ink);color:#fff;font-weight:600}
+tfoot td:first-child{padding-left:1.25rem;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:#c9d1dc;vertical-align:middle}
+tfoot td:last-child{padding-right:1.25rem;font-size:1.4rem;color:#fff}
+.empty{padding:1.25rem;background:var(--wash);border-radius:4px;color:var(--muted)}
+.empty strong{color:var(--ink)}
+.accept{margin-top:3rem;padding:1.75rem 2rem;background:var(--wash);border-left:3px solid var(--accent);border-radius:2px}
+.accept h2{margin:0 0 .4rem}
+.accept p{margin:0;color:var(--muted)}
+.sign{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:1.75rem;margin-top:2.75rem}
+.sign div{padding-top:.45rem;border-top:1px solid var(--ink);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 3.5rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.foot span{overflow-wrap:anywhere}
+@media (max-width:640px){
+body{padding:0}.sheet{border-radius:0}
+.masthead,.body,.foot{padding-left:1.4rem;padding-right:1.4rem}
+h1{font-size:2.1rem}.meta{grid-template-columns:1fr 1fr}.sign{grid-template-columns:1fr}
+th.hide,td.hide{display:none}
+}
+@media print{
+@page{margin:14mm}
+html,body{background:#fff;padding:0}
+.sheet{box-shadow:none;border-radius:0;max-width:none}
+.masthead,tfoot td,.accept{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+tr,.accept{break-inside:avoid}
+}
 """.strip()
 
 
 def render_html(document: ProposalDocument) -> str:
     proposal = document.proposal
+    client = _e(document.client_label)
+    firm = _e(document.firm_name)
     parts: list[str] = [
         "<!DOCTYPE html>",
         '<html lang="en"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>Proposal for {_e(document.client_label)}</title>",
+        f"<title>Proposal for {client} · {firm}</title>",
         f"<style>{_STYLE}</style></head><body>",
-        f"<h1>Proposal for {_e(document.client_label)}</h1>",
-        "<dl>",
-        f"<dt>From</dt><dd>{_e(document.firm_name)}</dd>",
-        f"<dt>Date</dt><dd>{document.date}</dd>",
-        f"<dt>Status</dt><dd>{document.status_label}</dd>",
-        f"<dt>Priced from</dt><dd>fee table version {proposal.fee_table_version}</dd>",
+        '<main class="sheet">',
+        '<header class="masthead"><div class="brand">'
+        f'<span class="mark">{_e(document.monogram)}</span><span class="firm">{firm}</span>'
+        '</div><span class="kind">Proposal</span></header>',
+        '<div class="body">',
+        '<p class="eyebrow">Prepared for</p>',
+        f"<h1>{client}</h1>",
+        f'<p class="lede">{_e(INTRO)}</p>',
+        '<dl class="meta">',
+        f"<div><dt>Date</dt><dd>{document.date}</dd></div>",
+        f"<div><dt>Reference</dt><dd>{document.reference}</dd></div>",
+        f"<div><dt>Prepared by</dt><dd>{firm}</dd></div>",
         "</dl>",
+        "<h2>Services</h2>",
     ]
 
-    open_items = proposal.open_review_items
-    if open_items:
-        parts.append(
-            f'<section class="review"><strong>Needs review before sending '
-            f"({len(open_items)})</strong><ul>"
-        )
-        for item in open_items:
-            evidence = (
-                f'<br><span class="evidence">“{_e(item.evidence)}”</span>' if item.evidence else ""
-            )
-            parts.append(f"<li>{_e(item.reason)}{evidence}</li>")
-        parts.append("</ul></section>")
-
-    parts.append("<h2>Services</h2>")
     if proposal.lines:
         parts.append(
-            "<table><thead><tr><th>Service</th><th>Code</th><th class=num>Quantity</th>"
-            "<th class=num>Unit price</th><th>Pricing</th><th class=num>Amount</th>"
+            "<table><thead><tr><th>Service</th><th class=num>Qty</th>"
+            '<th class="num hide">Unit price</th><th class=num>Amount</th>'
             "</tr></thead><tbody>"
         )
         parts += [
-            f"<tr><td>{_e(line.name)}</td><td><code>{_e(line.code)}</code></td>"
-            f"<td class=num>{line.quantity}</td><td class=num>{format_cents(line.unit_price)}</td>"
-            f"<td>{_e(line.pricing_note)}</td><td class=num>{format_cents(line.line_total)}</td></tr>"
+            f'<tr><td><span class="service">{_e(line.name)}</span>'
+            f'<span class="note">{_e(line.pricing_note)}</span></td>'
+            f"<td class=num>{line.quantity}</td>"
+            f'<td class="num hide">{format_cents(line.unit_price)}</td>'
+            f"<td class=num>{format_cents(line.line_total)}</td></tr>"
             for line in proposal.lines
         ]
         parts.append(
-            f"</tbody><tfoot><tr><td colspan=5>Total</td>"
+            "</tbody><tfoot><tr><td colspan=3>Total</td>"
             f"<td class=num>{format_cents(proposal.total)}</td></tr></tfoot></table>"
         )
     else:
         parts.append(
-            f"<p>No services on this proposal yet.</p><p><strong>Total:</strong> "
-            f"{format_cents(0)}</p>"
+            '<p class="empty">No services on this proposal yet. '
+            f"<strong>Total: {format_cents(0)}</strong></p>"
         )
 
-    resolved = document.resolved_review_items
-    if resolved:
-        parts.append("<h2>Review notes</h2><ul>")
-        parts += [
-            f"<li>{_e(item.reason)}: {_e(item.resolution_note or '')}</li>" for item in resolved
-        ]
-        parts.append("</ul>")
-
-    parts.append("</body></html>")
+    parts += [
+        '<section class="accept">',
+        "<h2>Acceptance</h2>",
+        f"<p>{_e(ACCEPTANCE)}</p>",
+        '<div class="sign"><div>Signature</div><div>Name</div><div>Date</div></div>',
+        "</section>",
+        "</div>",
+        f'<footer class="foot"><span>{firm}</span><span>{document.reference}</span></footer>',
+        "</main></body></html>",
+    ]
     return "\n".join(parts)

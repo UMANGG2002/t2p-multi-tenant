@@ -1,4 +1,5 @@
 {
+  "tag": "ambiguous",
   "transcript": "a3_ambiguous_qty.txt",
   "client_name_contains": ["Dev"],
   "notes": "Ambiguous quantities: 'several' rentals and 'a few' K-1s with no number. The personal return is clear and should be priced. The rentals and K-1s have no determinable quantity, so a careful pipeline sends them to review rather than guessing a number. Pricing them at an invented quantity is the failure this case looks for; we accept either review or omission for them, but never a guessed count.",

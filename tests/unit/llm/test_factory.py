@@ -6,7 +6,7 @@ from pydantic import BaseModel, SecretStr, ValidationError
 from t2p.config import Settings
 from t2p.llm import FailureKind, ModelCallError, StructuredCall
 from t2p.llm.factory import build_backend, build_gateway, model_settings
-from t2p.llm.pydantic_ai_backend import PydanticAIBackend
+from t2p.llm.gateway import ThreadLocalBackend
 
 
 class Answer(BaseModel):
@@ -62,7 +62,7 @@ def test_openai_compatible_builds_with_base_url_and_key() -> None:
         )
     )
 
-    assert isinstance(backend, PydanticAIBackend)
+    assert isinstance(backend, ThreadLocalBackend)
     assert backend.model_name.endswith(":local-model")
 
 
@@ -73,7 +73,7 @@ def test_a_named_provider_builds_from_its_own_key_variable(
 
     backend = build_backend(settings(llm_model="anthropic:any-model"))
 
-    assert isinstance(backend, PydanticAIBackend)
+    assert isinstance(backend, ThreadLocalBackend)
     assert backend.model_name == "anthropic:any-model"
 
 

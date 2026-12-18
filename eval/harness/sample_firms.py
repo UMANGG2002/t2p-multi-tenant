@@ -34,6 +34,31 @@ SAMPLE_CODE_MAP: dict[str, dict[str, str]] = {
         "STATE-ADD": "extra_state",
         "PLAN-SESSION": "planning_meeting",
     },
+    "lakeshore.json": {
+        "LS-1040": "individual_return",
+        "LS-BIZ-SCHED": "sole_prop_business",
+        "LS-RENT": "rental_property",
+        "LS-SCORP": "s_corp_return",
+        "LS-K1": "k1_forms",
+        "LS-BOOKS": "bookkeeping_monthly",
+    },
+    "summit.json": {
+        "SL-PERSONAL": "individual_return",
+        "SL-SOLO-BIZ": "sole_prop_business",
+        "SL-LANDLORD": "rental_property",
+        "SL-S-CORP": "s_corp_return",
+        "SL-OTHER-STATE": "extra_state",
+        "SL-BOOKKEEP": "bookkeeping_monthly",
+        "SL-STRATEGY": "planning_meeting",
+    },
+    "harborview.json": {
+        "HV-IND": "individual_return",
+        "HV-BUS": "sole_prop_business",
+        "HV-RENTAL": "rental_property",
+        "HV-K1": "k1_forms",
+        "HV-STATE2": "extra_state",
+        "HV-MEET": "planning_meeting",
+    },
 }
 
 

@@ -1,4 +1,5 @@
 {
+  "tag": "edge_case",
   "transcript": "a4_off_catalogue.txt",
   "client_name_contains": ["Tomas"],
   "notes": "Off-catalogue requests: an IRS audit, a Delaware incorporation, and estate planning are none of them in any firm's service list. Only the personal return can be a line. The three off-catalogue asks should each go to review.",

@@ -1,0 +1,13 @@
+{
+  "name": "Summit Ledger Partners",
+  "contact_email": "intake@summitledger.example",
+  "fee_table": [
+    {"code": "SL-PERSONAL", "name": "Personal return", "unit_price": 120000, "rule": "per_unit", "quantity_hint": "One per single or joint return"},
+    {"code": "SL-SOLO-BIZ", "name": "Sole proprietor schedule", "unit_price": 75000, "rule": "per_unit", "quantity_hint": "Per business"},
+    {"code": "SL-LANDLORD", "name": "Rental unit schedule", "unit_price": 32000, "rule": "per_unit", "quantity_hint": "Per property"},
+    {"code": "SL-S-CORP", "name": "S corp annual return", "unit_price": 300000, "rule": "per_unit", "quantity_hint": "Per company"},
+    {"code": "SL-OTHER-STATE", "name": "Out-of-state return", "unit_price": 22000, "rule": "per_unit", "quantity_hint": "Per state beyond the state of residence"},
+    {"code": "SL-BOOKKEEP", "name": "Bookkeeping, monthly", "unit_price": 45000, "rule": "per_unit", "quantity_hint": "Per month; ongoing monthly means 12"},
+    {"code": "SL-STRATEGY", "name": "Strategy call", "unit_price": 55000, "rule": "per_unit", "quantity_hint": "Per call; quarterly means 4"}
+  ]
+}

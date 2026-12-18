@@ -1,4 +1,5 @@
 {
+  "tag": "golden",
   "transcript": "t1.txt",
   "client_name_contains": ["Priya", "Raj"],
   "notes": "Married filing jointly (one return, not two). Live in New York, Raj works in New Jersey, so one extra state beyond residence. Two rental condos. The sister is explicitly staying with her own preparer, so she is not a service and not a review item.",

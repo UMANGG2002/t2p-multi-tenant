@@ -73,6 +73,39 @@ class ModelBackend(Protocol):
     ) -> AttemptResult[T]: ...
 
 
+class ThreadLocalBackend:
+    """Gives every OS thread its own backend, built lazily from ``factory`` on first use.
+
+    A backend's model usually owns a real async HTTP client whose internals (locks, events)
+    bind to whichever asyncio event loop first touches them. A sync call that bridges to async
+    code (Pydantic AI's ``run_sync``) opens a fresh event loop per call, so one backend shared
+    across threads corrupts under real concurrency: two threads' calls can overlap, and the
+    second one crashes with "bound to a different event loop" — or worse, wedges the shared
+    client for every caller, including ones on the request path. ``ModelGateway``'s own
+    concurrency limit is a thread count, so this isolation is what makes that limit safe.
+    """
+
+    def __init__(self, factory: Callable[[], ModelBackend]) -> None:
+        self._factory = factory
+        self._local = threading.local()
+
+    @property
+    def model_name(self) -> str:
+        return self._backend().model_name
+
+    def attempt[T: BaseModel](
+        self, call: StructuredCall[T], *, mode: AttemptMode
+    ) -> AttemptResult[T]:
+        return self._backend().attempt(call, mode=mode)
+
+    def _backend(self) -> ModelBackend:
+        backend: ModelBackend | None = getattr(self._local, "backend", None)
+        if backend is None:
+            backend = self._factory()
+            self._local.backend = backend
+        return backend
+
+
 class ModelGateway:
     def __init__(
         self,

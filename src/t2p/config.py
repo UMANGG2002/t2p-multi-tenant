@@ -44,6 +44,22 @@ class Settings(BaseSettings):
     llm_max_attempts: int = Field(default=4, ge=1)
     llm_concurrency: int = Field(default=4, ge=1)  # simultaneous model calls per process
 
+    # A firm may store its own model, API key and (for openai-compatible) endpoint through
+    # PUT /firm/llm; its calls then use those instead of the settings above. Off = every firm
+    # uses the server's model and stored firm settings are ignored.
+    llm_firm_settings_enabled: bool = True
+    # Comma-separated hosts a firm's openai-compatible base_url may name even though they are
+    # private or plain http (e.g. an in-cluster vLLM). Every other host must be public https.
+    llm_firm_allowed_base_url_hosts: str = ""
+
+    @property
+    def firm_allowed_base_url_hosts(self) -> frozenset[str]:
+        return frozenset(
+            host.strip().lower()
+            for host in self.llm_firm_allowed_base_url_hosts.split(",")
+            if host.strip()
+        )
+
     # Batch imports. Workers run inside the API process by default; set import_workers to 0
     # and run `python -m t2p.tools.worker` separately to keep imports off the API's CPU.
     import_workers: int = Field(default=2, ge=0)

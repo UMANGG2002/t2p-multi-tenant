@@ -1,4 +1,5 @@
 {
+  "tag": "edge_case",
   "transcript": "a7_implied_services.txt",
   "client_name_contains": ["Priyanka"],
   "notes": "Implied services: a mid-year move from California to Oregon means income in two states, so one extra state beyond residence. 'A bit of consulting on the side' is a sole-proprietor business. 'The one rental' is one rental. Filing together is one joint return. The extra state and the side business are the parts a weaker extraction misses.",

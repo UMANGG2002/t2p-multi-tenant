@@ -21,6 +21,15 @@ uv run pytest tests/unit --cov=t2p.domain   # domain tests with branch coverage 
 docker compose up --build   # Postgres 18, migrations, then the API on http://localhost:8000/docs
 ```
 
+Optional dev UI (React/Vite, local only, not part of the committed repo). With the API running on
+port 8000:
+
+```bash
+cd ui
+npm install   # first time only
+npm run dev   # http://localhost:5173, proxies API calls to localhost:8000
+```
+
 ## Try it
 
 ```bash
@@ -137,6 +146,26 @@ Any OpenAI-compatible endpoint works with `LLM_MODEL=openai-compatible:<model>`,
 uv run python -m t2p.tools.llm_check
 ```
 
+## Evaluation
+
+```bash
+uv run python -m eval.run --base-url http://localhost:8000 --generated 5 --runs 3
+```
+
+Registers fresh firms through the public API, runs every golden transcript (the brief's four,
+plus seven adversarial cases) against each, scores the result, and prints sample and generated
+firms separately, three runs plus the variance between them, with every miss listed. Details,
+scoring and the golden set: [`eval/README.md`](eval/README.md). Where the pipeline fails today
+and the first two fixes: [`eval/FINDINGS.md`](eval/FINDINGS.md).
+
+An in-process `POST /evals/runs` / `GET /evals/runs/{id}` pair does the same run and keeps the
+per-case detail the CLI discards (transcript, expected vs. actual lines, quoted evidence), for a
+small review UI that is not part of the submission. It's not the brief's required command — that
+is `eval.run` above — it exists so a run can be watched case by case in a browser against a firm
+registered on the spot. Unauthenticated and firm-registering by design, so it's gated behind
+`EVALS_ENABLED` (on by default for this exercise; set `EVALS_ENABLED=false` for anything
+resembling a real deployment).
+
 ## How firm isolation is enforced
 
 Three independent layers, any one of which blocks a cross-firm read or write
@@ -220,7 +249,8 @@ isolation, data handling):
   additions on the same shape, not built.
 - **The UI is not committed.** A React UI exists for development but is intentionally kept out of
   the repository (the brief asks for the API and a recording, not a front end); it is excluded
-  via `.git/info/exclude`.
+  via `.gitignore`. The in-process `/evals` endpoints it drives (see "Evaluation" above) are
+  part of the committed API, since they're ordinary application code, not UI.
 - **Webhook replay protection is per provider-event-id**, with a body-derived fallback. A
   provider that resends a genuinely new event id for the same signature would be applied twice;
   real providers retry with a stable id, which is handled. A signed-timestamp freshness window

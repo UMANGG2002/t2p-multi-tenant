@@ -1,4 +1,5 @@
 {
+  "tag": "golden",
   "transcript": "t2.txt",
   "client_name_contains": ["Dana"],
   "notes": "S corp company return plus a personal return. Monthly bookkeeping, ongoing, means twelve. Quarterly planning means four. Five K-1s received; the firm's free-unit rule is applied in code, so the quantity is the total five.",

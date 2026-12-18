@@ -119,6 +119,51 @@ def seed_firm(engine: Engine, *, name: str = "Test Firm") -> SeededFirm:
             {"s": signing_event_id, "f": firm_id, "p": proposal_id},
         )
 
+        connection.execute(
+            text("INSERT INTO firm_llm_settings (firm_id, model) VALUES (:f, 'test:model')"),
+            {"f": firm_id},
+        )
+
+        eval_run_id = uuid4()
+        connection.execute(
+            text(
+                "INSERT INTO eval_mappings (firm_id, fee_table_version, chosen) "
+                "VALUES (:f, 1, '{\"individual_return\": \"A\"}')"
+            ),
+            {"f": firm_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO eval_services (firm_id, key, label, unit) "
+                "VALUES (:f, 'custom_b', 'Service B', 'per unit')"
+            ),
+            {"f": firm_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO eval_cases (firm_id, name, source, tag, transcript, definition) "
+                "VALUES (:f, 'own-1', 'custom', 'edge_case', 'Prospect: one A please.', '{}')"
+            ),
+            {"f": firm_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO eval_runs (id, firm_id, kind, status, model, prompt_version, "
+                "  code_version, fee_table_version, mapping_fingerprint, case_names, case_count) "
+                "VALUES (:r, :f, 'deterministic', 'finished', 'test:model', 'p', 'c', 1, 'm', "
+                "        '[\"own-1\"]', 1)"
+            ),
+            {"r": eval_run_id, "f": firm_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO eval_case_results (firm_id, run_id, position, case_name, case_tag, "
+                "  case_source, case_version, outcome, result, inbox_status) "
+                "VALUES (:f, :r, 0, 'own-1', 'edge_case', 'custom', 1, 'fail', '{}', 'open')"
+            ),
+            {"r": eval_run_id, "f": firm_id},
+        )
+
     return SeededFirm(
         id=firm_id,
         api_key_hash=key_hash,

@@ -12,6 +12,7 @@ such as /docs. Consequence: API routes must not be hidden with include_in_schema
 """
 
 import re
+import time
 from collections.abc import Callable
 from typing import Any
 from uuid import uuid4
@@ -104,7 +105,64 @@ def _retry_import_item(
     return owner, f"/imports/{batch['id']}/items/{item['id']}/retry", {"force": False}
 
 
+def _eval_run(client: TestClient, model: TranscriptModel) -> tuple[Firm, dict[str, Any]]:
+    """A firm with one evaluation run of its own. The run does no model work: it is started
+    and immediately read, which is enough for a run id another firm must not be able to see."""
+    owner = sign_up(client, f"Owner {uuid4().hex[:6]}")
+    client.put(
+        "/fee-table",
+        json={"rows": [{"code": "A1", "name": "Personal return", "unit_price": 1000, "rule": "per_unit"}]},
+        headers=owner.auth,
+    )
+    client.put(
+        "/evals/mapping",
+        json={"entries": [{"service": "individual_return", "code": "A1"}]},
+        headers=owner.auth,
+    )
+    response = client.post("/evals/runs", json={"kind": "deterministic", "cases": ["t1"]}, headers=owner.auth)
+    assert response.status_code == 202, response.text
+    run = response.json()
+    # Settle before the caller compares the resource before and after: the run works in a
+    # background thread, and this test is about who can see it, not about what it scores.
+    for _ in range(100):
+        run = client.get(f"/evals/runs/{run['id']}", headers=owner.auth).json()
+        if run["status"] != "running":
+            break
+        time.sleep(0.05)
+    return owner, run
+
+
+def _get_eval_run(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, run = _eval_run(client, model)
+    return owner, f"/evals/runs/{run['id']}", {}
+
+
+def _rerun_eval_case(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, run = _eval_run(client, model)
+    return owner, f"/evals/runs/{run['id']}/cases/0/rerun", {}
+
+
+def _classify_eval_case(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, run = _eval_run(client, model)
+    return owner, f"/evals/runs/{run['id']}/cases/0/classify", {"classification": "accepted"}
+
+
+def _delete_eval_run(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, run = _eval_run(client, model)
+    return owner, f"/evals/runs/{run['id']}", {}
+
+
+def _resume_eval_run(client: TestClient, model: TranscriptModel) -> tuple[Firm, str, dict[str, Any]]:
+    owner, run = _eval_run(client, model)
+    return owner, f"/evals/runs/{run['id']}/resume", {}
+
+
 CROSS_FIRM_CASES: dict[Endpoint, CrossFirmCase] = {
+    ("GET", "/evals/runs/{run_id}"): _get_eval_run,
+    ("DELETE", "/evals/runs/{run_id}"): _delete_eval_run,
+    ("POST", "/evals/runs/{run_id}/resume"): _resume_eval_run,
+    ("POST", "/evals/runs/{run_id}/cases/{index}/rerun"): _rerun_eval_case,
+    ("POST", "/evals/runs/{run_id}/cases/{index}/classify"): _classify_eval_case,
     ("GET", "/imports/{batch_id}"): _get_import,
     ("POST", "/imports/{batch_id}/items/{item_id}/retry"): _retry_import_item,
     ("GET", "/proposals/{proposal_id}"): _get_proposal,
@@ -172,7 +230,7 @@ def test_another_firms_resource_is_indistinguishable_from_a_missing_one(
 
 def _resource_path(path: str) -> str:
     """The resource a path belongs to, to check that the intruder did not change it."""
-    match = re.match(r"^/(?:proposals|imports)/[0-9a-f-]{36}", path)
+    match = re.match(r"^/(?:proposals|imports|evals/runs)/[0-9a-f-]{36}", path)
     assert match is not None
     return match.group(0)
 

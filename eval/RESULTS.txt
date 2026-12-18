@@ -1,0 +1,577 @@
+Run 1: registering firms (seed 1797570211)...
+
+==============================================================================
+RUN 1
+==============================================================================
+
+SAMPLE FIRMS
+------------------------------------------------------------------------------
+case  firm                         prec    rec  qty  total  review
+a1    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a1    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a2    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a2    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a3    Northbeam CPAs              33.3% 100.0%   ok      X 2/2    
+a3    Ridgeway Tax Co             33.3% 100.0%   ok      X 2/2    
+a4    Northbeam CPAs              50.0% 100.0%   ok      X 2/3    
+a4    Ridgeway Tax Co            100.0% 100.0%   ok     ok 3/3    
+a5    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a5    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a6    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a6    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a7    Northbeam CPAs             100.0%  75.0%    X      X 0/0    
+a7    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+t1    Northbeam CPAs             100.0%  66.7%    X      X 0/0    
+t1    Ridgeway Tax Co            100.0%  66.7%    X      X 0/0    
+t2    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+t2    Ridgeway Tax Co             75.0% 100.0%   ok      X 1/2    
+t3    Northbeam CPAs             100.0% 100.0%   ok     ok 2/2    
+t3    Ridgeway Tax Co            100.0% 100.0%   ok     ok 1/2    
+t4    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+t4    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+------------------------------------------------------------------------------
+      mean / rate                 90.5%  95.8%  86%    68%     57%
+      perfect cases: 14/22
+
+GENERATED FIRMS
+------------------------------------------------------------------------------
+case  firm                         prec    rec  qty  total  review
+a1    Cedar Tax Co #4            100.0% 100.0%   ok     ok 0/0    
+a1    Granite Books Group #5     100.0% 100.0%   ok     ok 0/0    
+a1    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/0    
+a1    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 0/0    
+a1    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 0/0    
+a2    Cedar Tax Co #4            100.0% 100.0%   ok     ok 0/0    
+a2    Granite Books Group #5     100.0% 100.0%   ok     ok 0/0    
+a2    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/0    
+a2    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 0/0    
+a2    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 0/0    
+a3    Cedar Tax Co #4             33.3% 100.0%   ok      X 2/2    
+a3    Granite Books Group #5     100.0% 100.0%   ok     ok 2/2    
+a3    Keystone Advisory Group #1  33.3% 100.0%   ok      X 2/2    
+a3    Laurel Tax Partners #3      33.3% 100.0%   ok      X 2/2    
+a3    Vanguard Accounting Co #2    0.0%   0.0%    X      X 2/2    
+a4    Cedar Tax Co #4            100.0% 100.0%   ok     ok 2/3    
+a4    Granite Books Group #5      50.0% 100.0%   ok      X 2/3    
+a4    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 2/3    
+a4    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 3/3    
+a4    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 3/3    
+a5    Cedar Tax Co #4            100.0% 100.0%   ok     ok 0/0    
+a5    Granite Books Group #5     100.0% 100.0%   ok     ok 0/0    
+a5    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/0    
+a5    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 0/0    
+a5    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 0/0    
+a6    Cedar Tax Co #4            100.0% 100.0%   ok     ok 0/0    
+a6    Granite Books Group #5     100.0% 100.0%   ok     ok 0/0    
+a6    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/0    
+a6    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 0/0    
+a6    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 0/0    
+a7    Cedar Tax Co #4             66.7%  66.7%    X      X 0/1    
+a7    Granite Books Group #5     100.0%  75.0%    X      X 0/0    
+a7    Keystone Advisory Group #1 100.0%  66.7%    X      X 1/1    
+a7    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 0/0    
+a7    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 0/1    
+t1    Cedar Tax Co #4            100.0%  66.7%    X      X 0/0    
+t1    Granite Books Group #5     100.0%  66.7%    X      X 0/0    
+t1    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/1    
+t1    Laurel Tax Partners #3     100.0%  66.7%    X      X 0/0    
+t1    Vanguard Accounting Co #2  100.0%  66.7%    X      X 0/0    
+t2    Cedar Tax Co #4            100.0% 100.0%   ok     ok 0/0    
+t2    Granite Books Group #5      80.0%  80.0%    X      X 0/0    
+t2    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/0    
+t2    Laurel Tax Partners #3      80.0% 100.0%   ok      X 0/1    
+t2    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 1/1    
+t3    Cedar Tax Co #4            100.0% 100.0%   ok     ok 2/3    
+t3    Granite Books Group #5     100.0% 100.0%   ok     ok 2/2    
+t3    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 2/2    
+t3    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 2/2    
+t3    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 2/3    
+t4    Cedar Tax Co #4            100.0%  66.7%    X      X 0/0    
+t4    Granite Books Group #5     100.0% 100.0%   ok     ok 0/0    
+t4    Keystone Advisory Group #1 100.0% 100.0%   ok     ok 0/0    
+t4    Laurel Tax Partners #3     100.0% 100.0%   ok     ok 0/0    
+t4    Vanguard Accounting Co #2  100.0% 100.0%   ok     ok 0/0    
+------------------------------------------------------------------------------
+      mean / rate                 92.3%  93.1%  82%    73%     57%
+      perfect cases: 34/55
+
+MISSES (29)
+------------------------------------------------------------------------------
+  a3 / Cedar Tax Co #4 [generated]
+      - extra line LWA34 x1
+      - extra line HPY511 x1
+      - total: expected $1,135.00, got $3,695.00
+  a3 / Keystone Advisory Group #1 [generated]
+      - extra line BMFE-024 x1
+      - extra line AU_751 x1
+      - total: expected $955.00, got $3,550.00
+  a3 / Laurel Tax Partners #3 [generated]
+      - extra line TW_91 x1
+      - extra line ZC-95 x1
+      - total: expected $910.00, got $3,680.00
+  a3 / Vanguard Accounting Co #2 [generated]
+      - missing line EOU-92 x1
+      - extra line UZW_12 x1
+      - total: expected $2,825.00, got $2,725.00
+  a4 / Cedar Tax Co #4 [generated]
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a4 / Granite Books Group #5 [generated]
+      - extra line CT224 x1
+      - total: expected $2,450.00, got $2,735.00
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a4 / Keystone Advisory Group #1 [generated]
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a7 / Cedar Tax Co #4 [generated]
+      - missing line ACKE_319 x1
+      - extra line MR104 x1
+      - total: expected $5,365.00, got $5,795.00
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  a7 / Granite Books Group #5 [generated]
+      - missing line FJGP_32 x1
+      - total: expected $7,280.00, got $4,830.00
+  a7 / Keystone Advisory Group #1 [generated]
+      - missing line KFS-43 x1
+      - total: expected $3,890.00, got $2,935.00
+  a7 / Vanguard Accounting Co #2 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  t1 / Cedar Tax Co #4 [generated]
+      - missing line ACKE_319 x1
+      - total: expected $7,925.00, got $6,255.00
+  t1 / Granite Books Group #5 [generated]
+      - missing line NR447 x1
+      - total: expected $6,205.00, got $5,630.00
+  t1 / Keystone Advisory Group #1 [generated]
+      - review not raised: unoffered:extra_state (state, new jersey, out-of-state)
+  t1 / Laurel Tax Partners #3 [generated]
+      - missing line WER-73 x1
+      - total: expected $8,085.00, got $6,450.00
+  t1 / Vanguard Accounting Co #2 [generated]
+      - missing line UXZ-73 x1
+      - total: expected $10,545.00, got $8,275.00
+  t2 / Granite Books Group #5 [generated]
+      - wrong qty ALM78: expected 12, got 1
+      - total: expected $38,495.00, got $14,185.00
+  t2 / Laurel Tax Partners #3 [generated]
+      - extra line UNA-93 x1
+      - total: expected $19,700.00, got $21,750.00
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+  t3 / Cedar Tax Co #4 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  t3 / Vanguard Accounting Co #2 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  t4 / Cedar Tax Co #4 [generated]
+      - missing line UA-059 x1
+      - total: expected $8,815.00, got $7,680.00
+  a3 / Northbeam CPAs [sample]
+      - extra line SCH_E_RENTAL x1
+      - extra line K1 x1
+      - total: expected $900.00, got $1,150.00
+  a3 / Ridgeway Tax Co [sample]
+      - extra line RENTAL x1
+      - extra line K1-FORMS x1
+      - total: expected $1,100.00, got $1,400.00
+  a4 / Northbeam CPAs [sample]
+      - extra line SCH_C x1
+      - total: expected $900.00, got $1,500.00
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a7 / Northbeam CPAs [sample]
+      - missing line STATE_EXTRA x1
+      - total: expected $1,950.00, got $1,750.00
+  t1 / Northbeam CPAs [sample]
+      - missing line STATE_EXTRA x1
+      - total: expected $1,600.00, got $1,400.00
+  t1 / Ridgeway Tax Co [sample]
+      - missing line STATE-ADD x1
+      - total: expected $1,950.00, got $1,700.00
+  t2 / Ridgeway Tax Co [sample]
+      - extra line SOLE-PROP x1
+      - total: expected $3,140.00, got $3,840.00
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+  t3 / Ridgeway Tax Co [sample]
+      - review not raised: crypto (crypto, exchange, digital asset, bitcoin)Run 2: registering firms (seed 1797570212)...
+
+
+==============================================================================
+RUN 2
+==============================================================================
+
+SAMPLE FIRMS
+------------------------------------------------------------------------------
+case  firm                         prec    rec  qty  total  review
+a1    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a1    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a2    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a2    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a3    Northbeam CPAs              33.3% 100.0%   ok      X 2/2    
+a3    Ridgeway Tax Co             33.3% 100.0%   ok      X 2/2    
+a4    Northbeam CPAs              50.0% 100.0%   ok      X 3/3    
+a4    Ridgeway Tax Co            100.0% 100.0%   ok     ok 3/3    
+a5    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a5    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a6    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a6    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a7    Northbeam CPAs             100.0%  75.0%    X      X 0/0    
+a7    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+t1    Northbeam CPAs              50.0%  33.3%    X      X 0/0    
+t1    Ridgeway Tax Co            100.0%  66.7%    X      X 0/0    
+t2    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+t2    Ridgeway Tax Co             75.0% 100.0%   ok      X 1/2    
+t3    Northbeam CPAs             100.0% 100.0%   ok     ok 2/2    
+t3    Ridgeway Tax Co            100.0% 100.0%   ok     ok 2/2    
+t4    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+t4    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+------------------------------------------------------------------------------
+      mean / rate                 88.3%  94.3%  86%    68%     86%
+      perfect cases: 15/22
+
+GENERATED FIRMS
+------------------------------------------------------------------------------
+case  firm                         prec    rec  qty  total  review
+a1    Granite Tax Co #3          100.0% 100.0%   ok     ok 0/0    
+a1    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 0/0    
+a1    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 0/0    
+a1    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 0/0    
+a1    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 0/0    
+a2    Granite Tax Co #3          100.0% 100.0%   ok     ok 0/0    
+a2    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 0/0    
+a2    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 0/0    
+a2    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 0/0    
+a2    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 0/0    
+a3    Granite Tax Co #3           50.0% 100.0%   ok      X 1/2    
+a3    Keystone CPA Partners #4    50.0% 100.0%   ok      X 2/2    
+a3    Laurel CPA Partners #2      50.0% 100.0%   ok      X 2/2    
+a3    Meridian Accounting LLP #5  33.3% 100.0%   ok      X 2/2    
+a3    Vanguard Partners Co #1     50.0% 100.0%   ok      X 2/2    
+a4    Granite Tax Co #3          100.0% 100.0%   ok     ok 2/3    
+a4    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 2/3    
+a4    Laurel CPA Partners #2      50.0% 100.0%   ok      X 3/3    
+a4    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 2/3    
+a4    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 3/3    
+a5    Granite Tax Co #3          100.0% 100.0%   ok     ok 0/0    
+a5    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 0/0    
+a5    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 0/0    
+a5    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 0/0    
+a5    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 0/0    
+a6    Granite Tax Co #3          100.0% 100.0%   ok     ok 0/0    
+a6    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 0/0    
+a6    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 0/0    
+a6    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 0/0    
+a6    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 0/0    
+a7    Granite Tax Co #3          100.0% 100.0%   ok     ok 0/1    
+a7    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 0/0    
+a7    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 0/1    
+a7    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 1/1    
+a7    Vanguard Partners Co #1     75.0%  75.0%    X      X 0/0    
+t1    Granite Tax Co #3          100.0%  66.7%    X      X 0/0    
+t1    Keystone CPA Partners #4   100.0%  66.7%    X      X 0/0    
+t1    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 0/1    
+t1    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 0/1    
+t1    Vanguard Partners Co #1    100.0%  66.7%    X      X 0/0    
+t2    Granite Tax Co #3          100.0% 100.0%   ok     ok 1/2    
+t2    Keystone CPA Partners #4    66.7% 100.0%   ok      X 1/3    
+t2    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 2/2    
+t2    Meridian Accounting LLP #5  80.0%  80.0%    X      X 0/0    
+t2    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 0/0    
+t3    Granite Tax Co #3          100.0% 100.0%   ok     ok 2/3    
+t3    Keystone CPA Partners #4   100.0% 100.0%   ok     ok 2/2    
+t3    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 2/2    
+t3    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 2/2    
+t3    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 1/2    
+t4    Granite Tax Co #3          100.0% 100.0%   ok     ok 1/1    
+t4    Keystone CPA Partners #4    66.7% 100.0%   ok      X 1/1    
+t4    Laurel CPA Partners #2     100.0% 100.0%   ok     ok 1/1    
+t4    Meridian Accounting LLP #5 100.0% 100.0%   ok     ok 0/0    
+t4    Vanguard Partners Co #1    100.0% 100.0%   ok     ok 0/0    
+------------------------------------------------------------------------------
+      mean / rate                 92.2%  97.4%  91%    76%     54%
+      perfect cases: 32/55
+
+MISSES (30)
+------------------------------------------------------------------------------
+  a3 / Granite Tax Co #3 [generated]
+      - extra line TAK288 x1
+      - total: expected $1,025.00, got $1,105.00
+      - review not raised: k1_quantity (k-1, k1, few, not sure, how many)
+  a3 / Keystone CPA Partners #4 [generated]
+      - extra line SIXD_27 x1
+      - total: expected $315.00, got $2,830.00
+  a3 / Laurel CPA Partners #2 [generated]
+      - extra line UR_26 x1
+      - total: expected $2,715.00, got $3,490.00
+  a3 / Meridian Accounting LLP #5 [generated]
+      - extra line NEQI_85 x1
+      - extra line WPZ54 x1
+      - total: expected $1,005.00, got $2,655.00
+  a3 / Vanguard Partners Co #1 [generated]
+      - extra line UBU_36 x1
+      - total: expected $585.00, got $990.00
+  a4 / Granite Tax Co #3 [generated]
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a4 / Keystone CPA Partners #4 [generated]
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a4 / Laurel CPA Partners #2 [generated]
+      - extra line OPGI391 x1
+      - total: expected $2,715.00, got $5,535.00
+  a4 / Meridian Accounting LLP #5 [generated]
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a7 / Granite Tax Co #3 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  a7 / Laurel CPA Partners #2 [generated]
+      - review not raised: unoffered:extra_state (state, new jersey, out-of-state)
+  a7 / Vanguard Partners Co #1 [generated]
+      - wrong qty QSXI-256: expected 1, got 2
+      - total: expected $4,830.00, got $7,085.00
+  t1 / Granite Tax Co #3 [generated]
+      - missing line SWRT553 x1
+      - total: expected $1,725.00, got $1,185.00
+  t1 / Keystone CPA Partners #4 [generated]
+      - missing line HRY787 x1
+      - total: expected $6,335.00, got $5,345.00
+  t1 / Laurel CPA Partners #2 [generated]
+      - review not raised: unoffered:extra_state (state, new jersey, out-of-state)
+  t1 / Meridian Accounting LLP #5 [generated]
+      - review not raised: unoffered:extra_state (state, new jersey, out-of-state)
+  t1 / Vanguard Partners Co #1 [generated]
+      - missing line QSXI-256 x1
+      - total: expected $3,650.00, got $1,395.00
+  t2 / Granite Tax Co #3 [generated]
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+  t2 / Keystone CPA Partners #4 [generated]
+      - extra line AY918 x1
+      - total: expected $26,535.00, got $28,855.00
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+      - review not raised: unoffered:k1_forms (k-1, k1, partnership)
+  t2 / Meridian Accounting LLP #5 [generated]
+      - wrong qty EUKQ-79: expected 12, got 1
+      - total: expected $32,625.00, got $10,515.00
+  t3 / Granite Tax Co #3 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  t3 / Vanguard Partners Co #1 [generated]
+      - review not raised: crypto (crypto, exchange, digital asset, bitcoin)
+  t4 / Keystone CPA Partners #4 [generated]
+      - extra line AY918 x2
+      - total: expected $7,860.00, got $12,500.00
+  a3 / Northbeam CPAs [sample]
+      - extra line SCH_E_RENTAL x1
+      - extra line K1 x1
+      - total: expected $900.00, got $1,150.00
+  a3 / Ridgeway Tax Co [sample]
+      - extra line RENTAL x1
+      - extra line K1-FORMS x1
+      - total: expected $1,100.00, got $1,400.00
+  a4 / Northbeam CPAs [sample]
+      - extra line S_CORP_1120S x1
+      - total: expected $900.00, got $3,300.00
+  a7 / Northbeam CPAs [sample]
+      - missing line STATE_EXTRA x1
+      - total: expected $1,950.00, got $1,750.00
+  t1 / Northbeam CPAs [sample]
+      - missing line STATE_EXTRA x1
+      - wrong qty SCH_E_RENTAL: expected 2, got 1
+      - total: expected $1,600.00, got $1,150.00
+  t1 / Ridgeway Tax Co [sample]
+      - missing line STATE-ADD x1
+      - total: expected $1,950.00, got $1,700.00
+  t2 / Ridgeway Tax Co [sample]
+      - extra line SOLE-PROP x1
+      - total: expected $3,140.00, got $3,840.00
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)Run 3: registering firms (seed 1797570213)...
+
+
+==============================================================================
+RUN 3
+==============================================================================
+
+SAMPLE FIRMS
+------------------------------------------------------------------------------
+case  firm                         prec    rec  qty  total  review
+a1    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a1    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a2    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a2    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a3    Northbeam CPAs              33.3% 100.0%   ok      X 2/2    
+a3    Ridgeway Tax Co             50.0% 100.0%   ok      X 2/2    
+a4    Northbeam CPAs             100.0% 100.0%   ok     ok 3/3    
+a4    Ridgeway Tax Co            100.0% 100.0%   ok     ok 3/3    
+a5    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a5    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a6    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+a6    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+a7    Northbeam CPAs             100.0%  75.0%    X      X 0/0    
+a7    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+t1    Northbeam CPAs              50.0%  33.3%    X      X 0/0    
+t1    Ridgeway Tax Co            100.0%  66.7%    X      X 0/0    
+t2    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+t2    Ridgeway Tax Co             75.0% 100.0%   ok      X 0/2    
+t3    Northbeam CPAs             100.0% 100.0%   ok     ok 2/2    
+t3    Ridgeway Tax Co            100.0% 100.0%   ok     ok 2/2    
+t4    Northbeam CPAs             100.0% 100.0%   ok     ok 0/0    
+t4    Ridgeway Tax Co            100.0% 100.0%   ok     ok 0/0    
+------------------------------------------------------------------------------
+      mean / rate                 91.3%  94.3%  86%    73%     86%
+      perfect cases: 16/22
+
+GENERATED FIRMS
+------------------------------------------------------------------------------
+case  firm                         prec    rec  qty  total  review
+a1    Cedar CPA Co #5            100.0% 100.0%   ok     ok 0/0    
+a1    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/0    
+a1    Meridian Tax Group #3      100.0% 100.0%   ok     ok 0/0    
+a1    Vanguard Advisory Collecti 100.0% 100.0%   ok     ok 0/0    
+a1    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/0    
+a2    Cedar CPA Co #5            100.0% 100.0%   ok     ok 0/0    
+a2    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/0    
+a2    Meridian Tax Group #3      100.0% 100.0%   ok     ok 0/0    
+a2    Vanguard Advisory Collecti 100.0% 100.0%   ok     ok 0/0    
+a2    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/0    
+a3    Cedar CPA Co #5             50.0% 100.0%   ok      X 1/2    
+a3    Laurel Accounting Group #4  50.0% 100.0%   ok      X 2/2    
+a3    Meridian Tax Group #3       50.0% 100.0%   ok      X 2/2    
+a3    Vanguard Advisory Collecti  50.0% 100.0%   ok      X 2/2    
+a3    Vanguard Tax Co #2          33.3% 100.0%   ok      X 2/2    
+a4    Cedar CPA Co #5            100.0% 100.0%   ok     ok 2/3    
+a4    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 3/3    
+a4    Meridian Tax Group #3      100.0% 100.0%   ok     ok 3/3    
+a4    Vanguard Advisory Collecti  50.0% 100.0%   ok      X 2/3    
+a4    Vanguard Tax Co #2          50.0% 100.0%   ok      X 3/3    
+a5    Cedar CPA Co #5            100.0% 100.0%   ok     ok 0/0    
+a5    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/0    
+a5    Meridian Tax Group #3      100.0% 100.0%   ok     ok 0/0    
+a5    Vanguard Advisory Collecti 100.0% 100.0%   ok     ok 0/0    
+a5    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/0    
+a6    Cedar CPA Co #5            100.0% 100.0%   ok     ok 0/0    
+a6    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/0    
+a6    Meridian Tax Group #3      100.0% 100.0%   ok     ok 0/0    
+a6    Vanguard Advisory Collecti 100.0% 100.0%   ok     ok 0/0    
+a6    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/0    
+a7    Cedar CPA Co #5            100.0% 100.0%   ok     ok 0/0    
+a7    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/1    
+a7    Meridian Tax Group #3      100.0%  75.0%    X      X 0/0    
+a7    Vanguard Advisory Collecti  66.7%  50.0%    X      X 0/0    
+a7    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/1    
+t1    Cedar CPA Co #5            100.0%  66.7%    X      X 0/0    
+t1    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/1    
+t1    Meridian Tax Group #3      100.0%  66.7%    X      X 0/0    
+t1    Vanguard Advisory Collecti 100.0%  66.7%    X      X 0/0    
+t1    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/0    
+t2    Cedar CPA Co #5            100.0% 100.0%   ok     ok 3/3    
+t2    Laurel Accounting Group #4  75.0%  75.0%    X      X 1/1    
+t2    Meridian Tax Group #3      100.0% 100.0%   ok     ok 1/1    
+t2    Vanguard Advisory Collecti  50.0% 100.0%   ok      X 3/4    
+t2    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 1/2    
+t3    Cedar CPA Co #5            100.0% 100.0%   ok     ok 2/2    
+t3    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 2/2    
+t3    Meridian Tax Group #3      100.0% 100.0%   ok     ok 2/2    
+t3    Vanguard Advisory Collecti 100.0% 100.0%   ok     ok 2/2    
+t3    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 2/3    
+t4    Cedar CPA Co #5             66.7% 100.0%   ok      X 1/1    
+t4    Laurel Accounting Group #4 100.0% 100.0%   ok     ok 0/0    
+t4    Meridian Tax Group #3      100.0% 100.0%   ok     ok 0/0    
+t4    Vanguard Advisory Collecti 100.0% 100.0%   ok     ok 1/1    
+t4    Vanguard Tax Co #2         100.0% 100.0%   ok     ok 0/0    
+------------------------------------------------------------------------------
+      mean / rate                 90.8%  96.4%  89%    73%     64%
+      perfect cases: 34/55
+
+MISSES (27)
+------------------------------------------------------------------------------
+  a3 / Cedar CPA Co #5 [generated]
+      - extra line HDT12 x1
+      - total: expected $1,735.00, got $4,035.00
+      - review not raised: k1_quantity (k-1, k1, few, not sure, how many)
+  a3 / Laurel Accounting Group #4 [generated]
+      - extra line AB-56 x1
+      - total: expected $1,175.00, got $4,155.00
+  a3 / Meridian Tax Group #3 [generated]
+      - extra line NZEK02 x1
+      - total: expected $1,895.00, got $4,340.00
+  a3 / Vanguard Advisory Collective #1 [generated]
+      - extra line TJ05 x1
+      - total: expected $1,250.00, got $2,335.00
+  a3 / Vanguard Tax Co #2 [generated]
+      - extra line QR_90 x3
+      - extra line JK39 x5
+      - total: expected $600.00, got $9,635.00
+  a4 / Cedar CPA Co #5 [generated]
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a4 / Vanguard Advisory Collective #1 [generated]
+      - extra line NK78 x1
+      - total: expected $1,250.00, got $1,375.00
+      - review not raised: incorporation (incorporat, delaware, new business, form a)
+  a4 / Vanguard Tax Co #2 [generated]
+      - extra line NCO520 x1
+      - total: expected $600.00, got $2,270.00
+  a7 / Laurel Accounting Group #4 [generated]
+      - review not raised: unoffered:extra_state (state, new jersey, out-of-state)
+  a7 / Meridian Tax Group #3 [generated]
+      - missing line KM_24 x1
+      - total: expected $7,550.00, got $6,650.00
+  a7 / Vanguard Advisory Collective #1 [generated]
+      - missing line DKI688 x1
+      - wrong qty OO64: expected 1, got 2
+      - total: expected $5,025.00, got $6,340.00
+  a7 / Vanguard Tax Co #2 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  t1 / Cedar CPA Co #5 [generated]
+      - missing line HA647 x1
+      - total: expected $8,180.00, got $6,335.00
+  t1 / Laurel Accounting Group #4 [generated]
+      - review not raised: unoffered:extra_state (state, new jersey, out-of-state)
+  t1 / Meridian Tax Group #3 [generated]
+      - missing line KM_24 x1
+      - total: expected $7,685.00, got $6,785.00
+  t1 / Vanguard Advisory Collective #1 [generated]
+      - missing line OO64 x1
+      - total: expected $5,985.00, got $3,420.00
+  t2 / Laurel Accounting Group #4 [generated]
+      - wrong qty OVGQ-351: expected 12, got 1
+      - total: expected $33,695.00, got $26,270.00
+  t2 / Vanguard Advisory Collective #1 [generated]
+      - extra line NK78 x1
+      - total: expected $1,250.00, got $1,375.00
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+  t2 / Vanguard Tax Co #2 [generated]
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+  t3 / Vanguard Tax Co #2 [generated]
+      - review not raised: unoffered:sole_prop_business (business, self-employed, freelance, sole prop)
+  t4 / Cedar CPA Co #5 [generated]
+      - extra line VDE_599 x1
+      - total: expected $8,635.00, got $11,565.00
+  a3 / Northbeam CPAs [sample]
+      - extra line SCH_E_RENTAL x1
+      - extra line K1 x1
+      - total: expected $900.00, got $1,150.00
+  a3 / Ridgeway Tax Co [sample]
+      - extra line RENTAL x1
+      - total: expected $1,100.00, got $1,400.00
+  a7 / Northbeam CPAs [sample]
+      - missing line STATE_EXTRA x1
+      - total: expected $1,950.00, got $1,750.00
+  t1 / Northbeam CPAs [sample]
+      - missing line STATE_EXTRA x1
+      - wrong qty SCH_E_RENTAL: expected 2, got 1
+      - total: expected $1,600.00, got $1,150.00
+  t1 / Ridgeway Tax Co [sample]
+      - missing line STATE-ADD x1
+      - total: expected $1,950.00, got $1,700.00
+  t2 / Ridgeway Tax Co [sample]
+      - extra line SOLE-PROP x1
+      - total: expected $3,140.00, got $3,840.00
+      - review not raised: unoffered:s_corp_return (s corp, s-corp, company return, corporation)
+      - review not raised: unoffered:bookkeeping_monthly (bookkeep, books)
+
+==============================================================================
+VARIANCE ACROSS 3 RUNS
+==============================================================================
+
+Sample firms, per run:
+  perfect cases:   14  15  16
+  mean recall:      95.8%   94.3%   94.3%
+  total match:      68.2%   68.2%   72.7%
+  review raised:    57.1%   85.7%   85.7%
+
+Generated firms, per run:
+  perfect cases:   34  32  34
+  mean recall:      93.1%   97.4%   96.4%
+  total match:      72.7%   76.4%   72.7%
+  review raised:    57.1%   53.8%   64.0%

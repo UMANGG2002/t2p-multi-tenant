@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel
 
 from t2p.llm import FailureKind, ModelCallError, ModelGateway, RetryPolicy, StructuredCall
+from t2p.llm.gateway import ThreadLocalBackend
 from tests.fakes import FakeClock, ScriptedBackend
 
 
@@ -288,3 +289,48 @@ def test_impossible_retry_policies_are_refused(arguments: dict[str, float]) -> N
 def test_concurrency_must_be_positive() -> None:
     with pytest.raises(ValueError, match="concurrency"):
         ModelGateway(ScriptedBackend([OK]), RetryPolicy(), concurrency=0)
+
+
+# ------------------------------------------------------------------ ThreadLocalBackend
+
+
+def test_thread_local_backend_reuses_one_backend_within_a_thread() -> None:
+    built: list[int] = []
+
+    def factory() -> ScriptedBackend:
+        built.append(threading.get_ident())
+        return ScriptedBackend([OK])
+
+    backend = ThreadLocalBackend(factory)
+    backend.attempt(CALL, mode="tool")
+    backend.attempt(CALL, mode="tool")
+
+    assert built == [threading.get_ident()]  # built exactly once, cached for the second call
+
+
+def test_thread_local_backend_gives_each_thread_its_own() -> None:
+    """A shared model's live HTTP client is not safe across threads (see ThreadLocalBackend's
+    docstring): each thread must get a distinct backend instance, never the same one.
+
+    Instances are kept in ``created`` so none are garbage-collected mid-test: a short-lived
+    per-thread object reclaimed right after its thread exits can get its address reused by the
+    next thread's object, which would make an ``id()`` comparison falsely pass.
+    """
+    created: list[ScriptedBackend] = []
+    lock = threading.Lock()
+
+    def factory() -> ScriptedBackend:
+        instance = ScriptedBackend([OK])
+        with lock:
+            created.append(instance)
+        return instance
+
+    backend = ThreadLocalBackend(factory)
+    threads = [threading.Thread(target=lambda: backend.attempt(CALL, mode="tool")) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(created) == len(threads)  # the factory ran once per thread
+    assert len({id(instance) for instance in created}) == len(threads)  # each instance distinct

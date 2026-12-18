@@ -1,0 +1,12 @@
+{
+  "name": "Lakeshore Tax & Advisory",
+  "contact_email": "hello@lakeshore.example",
+  "fee_table": [
+    {"code": "LS-1040", "name": "Individual income tax return", "unit_price": 95000, "rule": "per_unit", "quantity_hint": "One per single or joint return"},
+    {"code": "LS-BIZ-SCHED", "name": "Self-employment schedule", "unit_price": 65000, "rule": "per_unit", "quantity_hint": "Per business"},
+    {"code": "LS-RENT", "name": "Rental property schedule", "unit_price": 28000, "rule": "per_unit", "quantity_hint": "Per property"},
+    {"code": "LS-SCORP", "name": "S corporation filing", "unit_price": 260000, "rule": "per_unit", "quantity_hint": "Per company"},
+    {"code": "LS-K1", "name": "K-1 statements", "unit_price": 8200, "rule": "per_unit_after_free", "free_units": 3, "quantity_hint": "Total number of K-1s received"},
+    {"code": "LS-BOOKS", "name": "Monthly books", "unit_price": 40000, "rule": "per_unit", "quantity_hint": "Per month; ongoing monthly means 12"}
+  ]
+}

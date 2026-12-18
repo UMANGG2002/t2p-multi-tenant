@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from sqlalchemy import Engine
 
 from t2p.api.errors import install_error_handlers
-from t2p.api.routes import fee_table, firms, imports, proposals, reports, webhooks
+from t2p.api.routes import client_eval, fee_table, firms, imports, proposals, reports, webhooks
 from t2p.config import Settings, get_settings
 from t2p.db import make_engine
 from t2p.llm import ModelGateway
@@ -66,6 +66,7 @@ def create_app(
     app.include_router(firms.router)
     app.include_router(fee_table.router)
     app.include_router(proposals.router)
+    app.include_router(client_eval.router)
     app.include_router(imports.router)
     app.include_router(reports.router)
     app.include_router(webhooks.router)

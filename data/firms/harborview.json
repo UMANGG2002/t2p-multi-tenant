@@ -1,0 +1,12 @@
+{
+  "name": "Harborview Accounting",
+  "contact_email": "team@harborview.example",
+  "fee_table": [
+    {"code": "HV-IND", "name": "Individual filing", "unit_price": 85000, "rule": "per_unit", "quantity_hint": "One per single or joint return"},
+    {"code": "HV-BUS", "name": "Small business schedule", "unit_price": 55000, "rule": "per_unit", "quantity_hint": "Per business"},
+    {"code": "HV-RENTAL", "name": "Rental schedule", "unit_price": 24000, "rule": "per_unit", "quantity_hint": "Per property"},
+    {"code": "HV-K1", "name": "Partnership K-1 handling", "unit_price": 5500, "rule": "per_unit_after_free", "free_units": 2, "quantity_hint": "Total number of K-1s received"},
+    {"code": "HV-STATE2", "name": "Second-state filing", "unit_price": 18000, "rule": "per_unit", "quantity_hint": "Per state beyond the state of residence"},
+    {"code": "HV-MEET", "name": "Planning meeting", "unit_price": 40000, "rule": "per_unit", "quantity_hint": "Per meeting; quarterly means 4"}
+  ]
+}

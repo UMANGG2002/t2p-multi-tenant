@@ -26,9 +26,12 @@ Rules:
 2. Set each quantity by that service's quantity note. Count what the prospect will need:
    something two people share (one joint return, one shared business) counts once.
    Give the total count; never subtract free or included units.
-3. Add a line item only for a service the prospect clearly wants now.
+3. Add a line item only when the prospect clearly wants the service now AND you can count a
+   specific quantity for it from what they said.
 4. Add a review item, and no line item, for anything a person must decide:
    - a service the prospect asks about that is not in the catalogue;
+   - a service the prospect wants but whose quantity is vague, unstated or uncertain
+     ("a bunch", "a few", "not sure how many", "roughly") — never guess a count;
    - a request about price, discounts or special terms;
    - anything tentative, conditional or in the future ("maybe", "might", "next year");
    - anything else you are unsure about. When in doubt, use a review item; never guess.

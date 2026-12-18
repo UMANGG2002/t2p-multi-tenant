@@ -149,6 +149,24 @@ class ProposalListResponse(BaseModel):
     next_cursor: str | None = Field(description="Pass as ?cursor= for the next page.")
 
 
+class PreviewResponse(BaseModel):
+    status: ProposalStatus
+    client_name: str | None
+    total: int = Field(description="US cents.")
+    lines: list[LineResponse]
+    review_items: list[ReviewItemResponse]
+
+    @classmethod
+    def of(cls, preview: "service.PreviewProposal") -> "PreviewResponse":
+        return cls(
+            status=preview.status,
+            client_name=preview.client_name,
+            total=preview.total,
+            lines=[LineResponse.of(line) for line in preview.lines],
+            review_items=[ReviewItemResponse.of(item) for item in preview.review_items],
+        )
+
+
 # ---------------------------------------------------------------------------------- requests
 
 
@@ -243,6 +261,40 @@ def create_proposal(
     if not result.created:
         response.status_code = 200
     return ProposalResponse.of(result.proposal)
+
+
+@router.post(
+    "/proposals/preview",
+    summary="Try a transcript against your own fee table, without creating a proposal",
+    description=(
+        "Same extraction and pricing as POST /proposals, against your current fee table, but "
+        "nothing is stored: it never appears in GET /proposals or /reports/summary. For trying "
+        "one of the evaluation's example transcripts, or your own, against your own catalogue. "
+        "There is no golden-set scoring here — only the admin evaluation console can do that, "
+        "since there's no mapping from your own codes to the golden set's service keys."
+    ),
+)
+def preview_proposal(
+    firm_id: CallingFirm, engine: EngineDep, gateway: GatewayDep, body: CreateProposalRequest
+) -> PreviewResponse:
+    try:
+        preview = service.preview_proposal(engine, gateway, firm_id, body.transcript)
+    except InvalidTranscriptError as error:
+        raise ApiError(
+            422,
+            "invalid_transcript",
+            f"The transcript cannot be used: {error}.",
+            errors=[{"path": "transcript", "message": str(error), "code": "invalid_transcript"}],
+        ) from error
+    except EmptyFeeTableError as error:
+        raise ApiError(
+            409,
+            "fee_table_empty",
+            "Your fee table has no services. Add them with PUT /fee-table, then try again.",
+        ) from error
+    except ModelCallError as error:
+        raise _model_failure(error) from error
+    return PreviewResponse.of(preview)
 
 
 @router.get("/proposals", summary="List proposals, newest first")
@@ -382,7 +434,11 @@ def send_proposal(
 @router.get(
     "/proposals/{proposal_id}/document",
     summary="The proposal as Markdown or HTML",
-    description="Open review items come first. Totals are the same as GET /proposals/{id}.",
+    description=(
+        "The client-facing proposal: services, fees, total and an acceptance block. Review "
+        "items, status and fee-table details are left out. Totals are the same as "
+        "GET /proposals/{id}."
+    ),
     response_class=PlainTextResponse,
     responses={
         200: {

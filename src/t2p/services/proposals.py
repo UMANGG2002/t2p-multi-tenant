@@ -112,6 +112,68 @@ def create_proposal(
         return CreateResult(_must_get(tx, proposal_id), created=created)
 
 
+@dataclass(frozen=True)
+class PreviewProposal:
+    """What a transcript would produce against the caller's current fee table. Never stored:
+
+    for a firm to try a transcript (its own, or one of the eval golden transcripts) against its
+    own catalogue without creating a real proposal or affecting its reports. There is no golden
+    comparison here — only the admin evaluation console (generated firms, a known golden set)
+    can score precision/recall, since there is no mapping from an arbitrary firm's own codes to
+    the golden set's service keys.
+    """
+
+    status: ProposalStatus
+    client_name: str | None
+    lines: tuple[ProposalLine, ...]
+    review_items: tuple[ProposalReviewItem, ...]
+
+    @property
+    def total(self) -> int:
+        return sum(line.line_total for line in self.lines)
+
+
+def preview_proposal(
+    engine: Engine, gateway: ModelGateway, firm_id: UUID, transcript: str
+) -> PreviewProposal:
+    """Raises ``InvalidTranscriptError``, ``EmptyFeeTableError`` or ``ModelCallError``."""
+    check_transcript(transcript)
+    with tenant_tx(engine, firm_id) as tx:
+        pinned = fee_table_repository.get_current(tx)
+
+    if pinned is None or pinned.table.is_empty:
+        raise EmptyFeeTableError(
+            "your fee table has no services; add them with PUT /fee-table before trying a "
+            "transcript"
+        )
+
+    extraction = extract(gateway, pinned.table, transcript)
+    reconciled = extraction.reconciled
+    position = {row.code: index for index, row in enumerate(pinned.table.rows)}
+    lines = tuple(
+        ProposalLine.priced(
+            line.row,
+            fee_table_position=position[line.row.code],
+            quantity=line.quantity,
+            evidence=line.evidence,
+            source=LineSource.EXTRACTED,
+        )
+        for line in reconciled.lines
+    )
+    review_items = tuple(
+        ProposalReviewItem(
+            id=uuid4(), position=index, kind=item.kind.value, reason=item.reason, evidence=item.evidence
+        )
+        for index, item in enumerate(reconciled.review_items)
+    )
+    return PreviewProposal(
+        status=status_for(review_items),
+        client_name=reconciled.client_name,
+        lines=lines,
+        review_items=review_items,
+    )
+
+
 def get_proposal(engine: Engine, firm_id: UUID, proposal_id: UUID) -> Proposal:
     with tenant_tx(engine, firm_id) as tx:
         return _get_or_raise(tx, proposal_id)

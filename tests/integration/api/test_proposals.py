@@ -581,7 +581,7 @@ def test_a_resolution_needs_a_short_note(
 # ---------------------------------------------------------------------------------- document
 
 
-def test_the_document_shows_firm_client_lines_total_and_open_review_items_first(
+def test_the_document_shows_firm_client_lines_and_total_but_no_review_items(
     client: TestClient, firm: Firm, model: TranscriptModel
 ) -> None:
     proposal = create_proposal(client, firm, model)
@@ -591,11 +591,12 @@ def test_the_document_shows_firm_client_lines_total_and_open_review_items_first(
     assert response.headers["content-type"].startswith("text/markdown")
     document = response.text
     assert document.startswith("# Proposal for Pat Doe")
-    assert "**From:** Northwind Tax" in document
-    assert document.index("Needs review before sending (1)") < document.index("## Services")
-    assert "| Personal return | RET | 1 | $900.00 | per unit | $900.00 |" in document
+    assert "**Prepared by:** Northwind Tax" in document
+    assert proposal["open_review_count"] == 1
+    assert "review" not in document.lower()  # review items are for the firm, not the client
+    assert "| Personal return | 1 | $900.00 | per unit | $900.00 |" in document
     assert "| K\\-1 forms" not in document  # hyphens are left alone
-    assert "| K-1 forms | K1 | 5 | $75.00 | first 2 free | $225.00 |" in document
+    assert "| K-1 forms | 5 | $75.00 | first 2 free | $225.00 |" in document
     assert rendered_total(document) == "$1,125.00"
 
 

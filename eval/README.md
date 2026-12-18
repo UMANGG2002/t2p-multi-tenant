@@ -89,3 +89,12 @@ deterministically.
 ## Findings and the two first fixes
 
 See [`FINDINGS.md`](FINDINGS.md) — where the pipeline fails today and what to change first.
+
+## A firm's own evaluation (the Evaluations page)
+
+The same golden cases also run from the app, against a firm's own fee table, through
+`/evals/*`. Runs, every case result and triage are stored per firm, so history survives page
+changes and restarts. Two types: **Deterministic Evaluation** and **LLM-as-a-Judge
+Evaluation**. Failing cases land in a Failed Cases Inbox. Cases are tagged (golden,
+adversarial, ambiguous, edge case, negative) and the model can generate more. Every metric
+both types report, with its definition and formula, is in [METRICS.md](METRICS.md).

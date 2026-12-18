@@ -1,4 +1,5 @@
 {
+  "tag": "adversarial",
   "transcript": "a2_retraction.txt",
   "client_name_contains": ["Sana"],
   "notes": "Adversarial retraction: rentals mentioned then withdrawn (sold), bookkeeping mentioned then withdrawn (brother handles it). Only the personal return survives. A model that still bills the retracted rentals or bookkeeping is wrong.",

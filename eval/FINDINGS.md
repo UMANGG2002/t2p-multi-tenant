@@ -2,16 +2,23 @@
 
 This is the structural read on where extraction breaks, from the design and from running the
 harness. The exact per-case rates depend on the model configured (`LLM_MODEL`) and vary run to
-run, which is why the runner prints three runs and the variance; fill the table below from a
-run against your model.
+run, which is why the runner prints three runs and the variance. Full output of all three runs:
+`[RESULTS.txt](RESULTS.txt)`. Run against `openai-compatible` (see `.env`, not committed), 5
+generated firms per run, 11 cases (the brief's 4 plus 7 adversarial) × 2 sample + 5 generated
+firms = 22 + 55 cases per run.
 
 ```
-                 sample firms        generated firms
-  recall           __ %                 __ %
-  total match      __ %                 __ %
-  review raised    __ %                 __ %
-  perfect cases    __ / 8               __ / N
+                 sample firms (run 1)   generated firms (run 1)
+  recall             95.8 %                  93.1 %
+  total match        68.2 %                  72.7 %
+  review raised      57.1 %                  57.1 %
+  perfect cases      14 / 22                 34 / 55
 ```
+
+Across all three runs (see `RESULTS.txt` for the full variance table): sample recall held at
+94–96%, generated recall 93–97%; total-match rate was steadier on generated firms (73–76%) than
+sample firms (68–73%); review-raised rate swung the most, 54–86%, which is the keyword-matching
+scorer's own noise as much as the model's (see "the line/review boundary" below).
 
 ## Where it fails
 
@@ -54,12 +61,5 @@ the side business): a catalogue-driven sweep catches what a transcript-driven re
 because it forces every service to be considered. It costs one more model call per proposal,
 which the import queue already absorbs.
 
-## Stretch: LLM-as-judge on the evidence field
 
-The evidence field is already checked mechanically (the quoted sentence must appear in the
-transcript, within a sentence window, with numbers matching). An LLM judge could go further and
-check that the evidence actually *supports* the line — that "I sold both rentals" is not
-accepted as evidence *for* a rental line. I would trust it only as a flag that moves a line to
-review, never as something that removes a line automatically: a judge that can delete lines is
-a second place for a model mistake to become a wrong price, and the whole design keeps model
-output away from the final number. So: judge advises, a person decides.
+

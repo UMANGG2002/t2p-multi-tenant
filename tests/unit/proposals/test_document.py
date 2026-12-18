@@ -80,38 +80,49 @@ def item(reason: str, *, evidence: str = "", note: str | None = None) -> Proposa
 
 
 def test_markdown_has_the_header_lines_and_total() -> None:
-    text = render_markdown(ProposalDocument("Northwind", proposal()))
+    p = proposal()
+    text = render_markdown(ProposalDocument("Northwind", p))
 
-    assert text.splitlines()[:6] == [
+    assert text.splitlines()[:5] == [
         "# Proposal for Pat Doe",
         "",
-        "**From:** Northwind  ",
-        "**Date:** 2026-12-17  ",
-        "**Status:** Draft  ",
-        "**Priced from:** fee table version 3",
+        "**Prepared by:** Northwind  ",
+        "**Date:** December 17, 2026  ",
+        f"**Reference:** P-{p.id.hex[:8].upper()}",
     ]
-    assert "| K-1s | K1 | 5 | $75.00 | first 2 free | $225.00 |" in text
-    assert "| **Total** | | | | | **$1,125.00** |" in text
-    assert "Needs review" not in text
+    assert "| K-1s | 5 | $75.00 | first 2 free | $225.00 |" in text
+    assert "| **Total** | | | | **$1,125.00** |" in text
+    assert "## Acceptance" in text
 
 
-def test_open_review_items_come_before_the_services_and_resolved_ones_after() -> None:
+def test_the_document_is_for_the_client_and_leaves_review_and_internals_out() -> None:
     document = ProposalDocument(
         "F",
         proposal(
             review_items=(
                 item("Asked for a discount", evidence="Ten percent off?"),
                 item("Crypto", note="Quoted separately"),
-                item("No client name was found"),
             )
         ),
     )
 
     for text in (render_markdown(document), render_html(document)):
-        assert text.index("Needs review before sending (2)") < text.index("Services")
-        assert text.index("Services") < text.index("Review notes")
-        assert "Ten percent off?" in text
-        assert "Quoted separately" in text
+        for internal in (
+            "Needs review", "Review notes", "Asked for a discount", "Ten percent off?",
+            "Quoted separately", "fee table version", "Status",
+        ):  # fmt: skip
+            assert internal not in text
+        assert text.index("Services") < text.index("Acceptance")
+
+
+def test_the_reference_is_stable_and_short() -> None:
+    p = proposal()
+
+    reference = ProposalDocument("F", p).reference
+
+    assert reference == f"P-{p.id.hex[:8].upper()}"
+    assert reference in render_markdown(ProposalDocument("F", p))
+    assert reference in render_html(ProposalDocument("F", p))
 
 
 def test_a_missing_client_name_is_said_plainly() -> None:
@@ -164,9 +175,9 @@ def test_html_contains_call_text_only_escaped(value: str) -> None:
         stripped = stripped.replace(safe, "")
     tags = set(re.findall(r"<\s*/?\s*([a-zA-Z][\w-]*)", stripped))
     assert tags <= {
-        "html", "head", "meta", "title", "style", "body", "h1", "h2", "dl", "dt", "dd",
-        "section", "strong", "ul", "li", "br", "span", "table", "thead", "tbody", "tfoot",
-        "tr", "th", "td", "code", "p",
+        "html", "head", "meta", "title", "style", "body", "main", "header", "footer", "div",
+        "h1", "h2", "dl", "dt", "dd", "section", "strong", "span", "table", "thead", "tbody",
+        "tfoot", "tr", "th", "td", "p",
     }  # fmt: skip
 
 

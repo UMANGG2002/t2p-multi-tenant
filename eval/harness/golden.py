@@ -49,6 +49,10 @@ class GoldenCase:
     optional_reviews: tuple[ExpectedReview, ...]
     forbidden_services: tuple[str, ...]
     max_line_items: int | None
+    # What kind of case this is (golden, adversarial, ambiguous, edge_case, negative) and the
+    # author's note on what it tests. Descriptive only: neither changes how a case is scored.
+    tag: str = "golden"
+    notes: str = ""
 
     @property
     def transcript(self) -> str:
@@ -79,6 +83,8 @@ def load_cases() -> list[GoldenCase]:
                 ),
                 forbidden_services=tuple(data.get("forbidden_services", ())),
                 max_line_items=data.get("max_line_items"),
+                tag=data.get("tag", "golden"),
+                notes=data.get("notes", ""),
             )
         )
     return cases
